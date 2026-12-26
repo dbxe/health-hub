@@ -1,1 +1,9 @@
 node_modules/
+
+# Journal databases and backups never belong in the repository
+*.db
+*.db-*
+*.db.*
+
+.env*
+.DS_Store
