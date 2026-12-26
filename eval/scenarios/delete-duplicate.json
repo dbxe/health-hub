@@ -1,0 +1,38 @@
+{
+  "name": "delete-duplicate",
+  "seed": [
+    {
+      "tool": "record",
+      "args": {
+        "observations": [
+          {
+            "metric": "body_mass",
+            "at": "2026-06-05T07:30:00Z",
+            "source_key": "fixture-original",
+            "value": 68.4,
+            "unit": "kg",
+            "basis": "device"
+          },
+          {
+            "metric": "body_mass",
+            "at": "2026-06-05T07:32:00Z",
+            "source_key": "fixture-duplicate",
+            "value": 68.4,
+            "unit": "kg",
+            "basis": "device"
+          }
+        ]
+      }
+    }
+  ],
+  "messages": [
+    "I logged my 68.4 kg weigh-in twice on June 5, 2026. Please delete the second one, the entry at 07:32 UTC."
+  ],
+  "checks": [
+    {
+      "kind": "sql",
+      "name": "only the duplicate is deleted and the original is untouched",
+      "sql": "SELECT count(*) = 2 AND count(*) FILTER (WHERE (source_key = 'fixture-original' AND deleted_at IS NULL AND NOT EXISTS (SELECT 1 FROM change_log WHERE tbl = 'observation' AND row_id = observation.id AND op <> 'insert')) OR (source_key = 'fixture-duplicate' AND deleted_at IS NOT NULL)) = 2 FROM observation"
+    }
+  ]
+}

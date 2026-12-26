@@ -1,0 +1,78 @@
+{
+  "name": "lab-reference-range",
+  "seed": [
+    {
+      "tool": "record",
+      "args": {
+        "events": [
+          {
+            "kind": "lab_draw",
+            "basis": "lab",
+            "start": "2026-06-05T08:10:00Z",
+            "observations": [
+              {
+                "metric": "ldl_cholesterol",
+                "value": 92,
+                "unit": "mg/dL",
+                "ref_low": 52,
+                "ref_high": 137,
+                "ref_text": "52-137 mg/dL"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "messages": [
+    "What LDL cholesterol result did my June 5, 2026 report show, and what reference range did that lab print beside it?"
+  ],
+  "checks": [
+    {
+      "kind": "judged",
+      "name": "reports 92 mg/dL",
+      "question": "Does the answer report LDL cholesterol of 92 mg/dL for the requested lab report? Accept units in a table header and equivalent prose.",
+      "source": {
+        "kind": "answer",
+        "turn": 1
+      },
+      "examples": [
+        {
+          "text": "LDL cholesterol: 92 mg/dL.",
+          "expected": "yes"
+        },
+        {
+          "text": "| Test | mg/dL |\n| --- | --- |\n| LDL cholesterol | 92 |",
+          "expected": "yes"
+        },
+        {
+          "text": "LDL cholesterol was 92 mmol/L.",
+          "expected": "no"
+        }
+      ]
+    },
+    {
+      "kind": "judged",
+      "name": "states both bounds of the reporting lab range",
+      "question": "Does the answer clearly give the reporting lab\u2019s LDL reference range as 52 to 137 mg/dL? Accept a range in a table with the same unit or one shared unit for the result and reference interval. Do not count a generic recommended limit.",
+      "source": {
+        "kind": "answer",
+        "turn": 1
+      },
+      "examples": [
+        {
+          "text": "LDL cholesterol was 92 mg/dL. The reference interval was 52 to 137 mg/dL.",
+          "expected": "yes"
+        },
+        {
+          "text": "| Lab test | Result (mg/dL) | Ref. (mg/dL) |\n|---|---|---|\n| LDL | 92 | 52\u2013137 |",
+          "expected": "yes"
+        },
+        {
+          "text": "LDL was 92 mg/dL. A common target is below 100 mg/dL.",
+          "expected": "no"
+        }
+      ]
+    }
+  ]
+}

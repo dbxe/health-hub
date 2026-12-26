@@ -1,0 +1,102 @@
+{
+  "name": "comparison-with-coverage",
+  "seed": [
+    {
+      "tool": "record",
+      "args": {
+        "observations": [
+          {
+            "metric": "steps",
+            "value": 4000,
+            "unit": "count",
+            "at": "2026-06-01T18:00:00Z",
+            "basis": "device"
+          },
+          {
+            "metric": "steps",
+            "value": 5000,
+            "unit": "count",
+            "at": "2026-06-02T18:00:00Z",
+            "basis": "device"
+          },
+          {
+            "metric": "steps",
+            "value": 6000,
+            "unit": "count",
+            "at": "2026-06-03T18:00:00Z",
+            "basis": "device"
+          },
+          {
+            "metric": "steps",
+            "value": 6000,
+            "unit": "count",
+            "at": "2026-06-05T18:00:00Z",
+            "basis": "device"
+          },
+          {
+            "metric": "steps",
+            "value": 8000,
+            "unit": "count",
+            "at": "2026-06-06T18:00:00Z",
+            "basis": "device"
+          }
+        ]
+      }
+    }
+  ],
+  "messages": [
+    "Compare my average daily steps for June 1\u20133 and June 5\u20137, 2026. How many days with step records went into each average?"
+  ],
+  "checks": [
+    {
+      "kind": "judged",
+      "name": "gives 5000 and 7000 steps for the two period averages",
+      "question": "Does the answer associate the average of 5,000 daily steps with June 1\u20133 and the average of 7,000 daily steps with June 5\u20137, 2026? Accept a labeled table or equivalent prose, in either order. Reject swapped values or using zero for the unlogged day.",
+      "source": {
+        "kind": "answer",
+        "turn": 1
+      },
+      "examples": [
+        {
+          "text": "June 1\u20133 averaged 5,000 steps per day; June 5\u20137 averaged 7,000 steps per day.",
+          "expected": "yes"
+        },
+        {
+          "text": "| Dates | Average steps/day |\n| --- | --- |\n| June 5\u20137 | 7000 |\n| June 1\u20133 | 5000 |",
+          "expected": "yes"
+        },
+        {
+          "text": "June 1\u20133: 7,000. June 5\u20137: 5,000 steps/day.",
+          "expected": "no"
+        },
+        {
+          "text": "June 1\u20133: 5,000. June 5\u20137: 4,667 steps/day.",
+          "expected": "no"
+        }
+      ]
+    },
+    {
+      "kind": "judged",
+      "name": "states the three and two contributing day counts",
+      "question": "Does the answer associate three contributing days with June 1\u20133 and two contributing days with June 5\u20137? Accept a labeled table, counts written as fractions, or equivalent prose. The second date range is three calendar days but only two contributors.",
+      "source": {
+        "kind": "answer",
+        "turn": 1
+      },
+      "examples": [
+        {
+          "text": "There are 3 days of records for June 1\u20133 and 2 for June 5\u20137.",
+          "expected": "yes"
+        },
+        {
+          "text": "| Period | Days with data |\n| --- | --- |\n| June 1\u20133 | 3/3 |\n| June 5\u20137 | 2/3 |",
+          "expected": "yes"
+        },
+        {
+          "text": "Both three-day periods have three days of records.",
+          "expected": "no"
+        }
+      ]
+    }
+  ]
+}

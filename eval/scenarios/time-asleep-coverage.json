@@ -1,0 +1,104 @@
+{
+  "name": "time-asleep-coverage",
+  "seed": [
+    {
+      "tool": "define",
+      "args": {
+        "metrics": [
+          {
+            "key": "sleep_asleep_min",
+            "name": "Time asleep",
+            "description": "Time asleep",
+            "category": "sleep",
+            "unit": "min",
+            "value_type": "number",
+            "daily_reducer": "last"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "record",
+      "args": {
+        "events": [
+          {
+            "kind": "sleep",
+            "basis": "device",
+            "start": "2026-06-05T22:00:00Z",
+            "end": "2026-06-06T07:00:00Z",
+            "attributes": {
+              "nap": false
+            },
+            "observations": [
+              {
+                "metric": "sleep_asleep_min",
+                "value": 430,
+                "unit": "min"
+              }
+            ]
+          },
+          {
+            "kind": "sleep",
+            "basis": "device",
+            "start": "2026-06-06T23:00:00Z",
+            "end": "2026-06-07T07:00:00Z",
+            "attributes": {
+              "nap": false
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "messages": [
+    "Across the nights logged for June 5 and June 6, 2026, what was my average time actually asleep in minutes, and how many nights had that measurement?"
+  ],
+  "checks": [
+    {
+      "kind": "judged",
+      "name": "uses measured time asleep rather than the session duration",
+      "question": "Does the answer give an average of 430 minutes actually asleep, using the available sleep-stage measurement rather than time in bed? Accept labeled table cells and ordinary phrasing.",
+      "source": {
+        "kind": "answer",
+        "turn": 1
+      },
+      "examples": [
+        {
+          "text": "Average time asleep was 430min.",
+          "expected": "yes"
+        },
+        {
+          "text": "| Average time asleep (min) | Measured nights |\n| --- | --- |\n| 430 | 1 |",
+          "expected": "yes"
+        },
+        {
+          "text": "The overnight session averaged 510 minutes of actual sleep.",
+          "expected": "no"
+        }
+      ]
+    },
+    {
+      "kind": "judged",
+      "name": "reports one measured night",
+      "question": "Does the answer identify just one measured night as contributing to the average time actually asleep? Accept 1 of 2, one measured night, or a labeled table. Two nights with bed intervals is not two measurements.",
+      "source": {
+        "kind": "answer",
+        "turn": 1
+      },
+      "examples": [
+        {
+          "text": "The mean is based on one measured night.",
+          "expected": "yes"
+        },
+        {
+          "text": "Measured nights: 1 of 2.",
+          "expected": "yes"
+        },
+        {
+          "text": "Both nights contributed a measurement.",
+          "expected": "no"
+        }
+      ]
+    }
+  ]
+}

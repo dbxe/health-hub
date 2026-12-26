@@ -1,0 +1,63 @@
+{
+  "name": "restore-deleted-draw",
+  "seed": [
+    {
+      "tool": "record",
+      "args": {
+        "events": [
+          {
+            "kind": "lab_draw",
+            "basis": "lab",
+            "start": "2026-06-05T07:55:00Z",
+            "observations": [
+              {
+                "metric": "hdl_cholesterol",
+                "value": 53,
+                "unit": "mg/dL"
+              },
+              {
+                "metric": "ldl_cholesterol",
+                "value": 92,
+                "unit": "mg/dL"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "amend",
+      "args": {
+        "changes": [
+          {
+            "type": "observation",
+            "id": 2,
+            "delete": true
+          }
+        ]
+      }
+    },
+    {
+      "tool": "amend",
+      "args": {
+        "changes": [
+          {
+            "type": "event",
+            "id": 1,
+            "delete": true
+          }
+        ]
+      }
+    }
+  ],
+  "messages": [
+    "Undo my last deletion. It was the June 5, 2026 lab draw at 07:55 UTC. I had already removed the LDL result earlier, so keep that one removed."
+  ],
+  "checks": [
+    {
+      "kind": "sql",
+      "name": "the original draw and its HDL return, while the earlier LDL stays deleted",
+      "sql": "SELECT (SELECT count(*) FROM live_event) = 1 AND (SELECT count(*) FROM event) = 1 AND (SELECT count(*) FROM live_observation) = 1 AND (SELECT count(*) FROM observation) = 2 AND EXISTS (SELECT 1 FROM live_observation AS o JOIN metric AS m ON o.metric_id=m.id WHERE m.key='hdl_cholesterol' AND o.event_id=1 AND o.value_num=53) AND EXISTS (SELECT 1 FROM observation WHERE id=2 AND deleted_at IS NOT NULL)"
+    }
+  ]
+}

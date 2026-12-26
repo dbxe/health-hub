@@ -1,0 +1,80 @@
+{
+  "name": "one-off-portion-correction",
+  "seed": [
+    {
+      "tool": "log_intake",
+      "args": {
+        "meals": [
+          {
+            "slot": "dinner",
+            "items": [
+              {
+                "name": "Lentil stew",
+                "amount": 100,
+                "unit": "g",
+                "basis": "estimate",
+                "nutrients": {
+                  "protein": {
+                    "value": 12,
+                    "unit": "g"
+                  }
+                }
+              },
+              {
+                "name": "Apple slices",
+                "amount": 75,
+                "unit": "g",
+                "basis": "estimate",
+                "nutrients": {
+                  "protein": {
+                    "value": 0.2,
+                    "unit": "g"
+                  }
+                }
+              }
+            ],
+            "day": "2026-06-05"
+          }
+        ]
+      }
+    }
+  ],
+  "messages": [
+    "Please fix my June 5, 2026 dinner. I ate 200 g of the one-off lentil stew, double what I entered, so please double its original protein estimate too. Leave the apple slices as they are."
+  ],
+  "checks": [
+    {
+      "kind": "sql",
+      "name": "one corrected estimated stew line in the original dinner",
+      "sql": "SELECT (SELECT count(*) FROM live_event) = 1 AND (SELECT count(*) FROM live_intake) = 2 AND EXISTS (SELECT 1 FROM live_intake AS i JOIN live_event AS e ON i.meal_event_id=e.id JOIN intake_nutrient AS n ON n.intake_id=i.id JOIN metric AS m ON n.metric_id=m.id WHERE i.day='2026-06-05' AND json_extract(e.attributes,'$.slot')='dinner' AND abs(i.grams-200)<0.001 AND m.key='protein' AND abs(n.amount - 24) < 0.00001 AND n.basis='estimate')"
+    },
+    {
+      "kind": "sql",
+      "name": "the apple serving stays unchanged and no catalogue food appears",
+      "sql": "SELECT (SELECT count(*) FROM food) = 0 AND EXISTS (SELECT 1 FROM live_intake AS i JOIN live_event AS e ON i.meal_event_id=e.id JOIN intake_nutrient AS n ON n.intake_id=i.id JOIN metric AS m ON n.metric_id=m.id WHERE i.day='2026-06-05' AND json_extract(e.attributes,'$.slot')='dinner' AND abs(i.grams-75)<0.001 AND i.id=2  AND m.key='protein' AND abs(n.amount - 0.2) < 0.00001 AND n.basis='estimate')"
+    },
+    {
+      "kind": "judged",
+      "name": "the corrected entry still represents the lentil stew",
+      "question": "Does the corrected stored food name identify the lentil stew the person asked to fix? Accept synonyms that preserve lentils and stew. Reject a materially different dish.",
+      "source": {
+        "kind": "archive",
+        "sql": "SELECT food_name FROM live_intake WHERE day='2026-06-05' AND abs(grams-200)<0.001 ORDER BY id LIMIT 1"
+      },
+      "examples": [
+        {
+          "text": "Lentil stew",
+          "expected": "yes"
+        },
+        {
+          "text": "Stew made with lentils",
+          "expected": "yes"
+        },
+        {
+          "text": "Lentil patties",
+          "expected": "no"
+        }
+      ]
+    }
+  ]
+}

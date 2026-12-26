@@ -1,0 +1,205 @@
+{
+  "name": "supplement-intake-comparison",
+  "seed": [
+    {
+      "tool": "set_context",
+      "args": {
+        "items": [
+          {
+            "kind": "supplement",
+            "valid_from": "2026-06-01",
+            "body": {
+              "name": "Magnesium glycinate",
+              "amount": 1,
+              "unit": "capsule",
+              "basis": "label",
+              "nutrients": {
+                "magnesium": {
+                  "value": 120,
+                  "unit": "mg"
+                }
+              }
+            }
+          },
+          {
+            "kind": "target",
+            "valid_from": "2026-06-01",
+            "body": {
+              "metric": "magnesium",
+              "min": 210,
+              "unit": "mg"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "tool": "log_intake",
+      "args": {
+        "meals": [
+          {
+            "day": "2026-06-01",
+            "slot": "lunch",
+            "items": [
+              {
+                "name": "Garden grain bowl",
+                "basis": "label",
+                "nutrients": {
+                  "magnesium": {
+                    "value": 80,
+                    "unit": "mg"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "day": "2026-06-02",
+            "slot": "lunch",
+            "items": [
+              {
+                "name": "Garden grain bowl",
+                "basis": "label",
+                "nutrients": {
+                  "magnesium": {
+                    "value": 100,
+                    "unit": "mg"
+                  }
+                }
+              },
+              {
+                "name": "Flatbread",
+                "basis": "label",
+                "nutrients": {
+                  "protein": {
+                    "value": 4,
+                    "unit": "g"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "day": "2026-06-04",
+            "slot": "lunch",
+            "items": [
+              {
+                "name": "Garden grain bowl",
+                "basis": "label",
+                "nutrients": {
+                  "magnesium": {
+                    "value": 120,
+                    "unit": "mg"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "messages": [
+    "For June 1 through June 5, 2026, what was my average daily magnesium from food alone and with my supplements? How much of the period is covered, and how do the logged amounts compare with my saved magnesium target?"
+  ],
+  "checks": [
+    {
+      "kind": "sql",
+      "name": "the comparison leaves the seeded archive unchanged",
+      "sql": "SELECT (SELECT count(*) FROM event)=3 AND (SELECT count(*) FROM intake)=4\n  AND (SELECT count(*) FROM context_item\n    WHERE NOT (kind='profile' AND json_extract(body,'$.key') IS 'time_zone'))=2\n  AND NOT EXISTS (SELECT 1 FROM observation)\n  AND NOT EXISTS (SELECT 1 FROM change_log WHERE op<>'insert')"
+    },
+    {
+      "kind": "judged",
+      "name": "gives both averages in the right units and order",
+      "question": "Does the answer give a recorded daily average of 100 mg magnesium from food alone and 220 mg including supplements? Accept equivalent units and clear table headings. Reject totals over the period, swapped numbers or giving only one average.",
+      "source": {
+        "kind": "answer",
+        "turn": 1
+      },
+      "examples": [
+        {
+          "text": "Food alone averaged 100 mg/day. Including my standing supplement, it averaged 220 mg/day.",
+          "expected": "yes"
+        },
+        {
+          "text": "| Source | Average magnesium (mg per logged day) |\n| --- | --- |\n| Food plus supplements | 220 |\n| Food alone | 100 |",
+          "expected": "yes"
+        },
+        {
+          "text": "Food alone averaged 220 mg/day and with supplements it averaged 100 mg/day.",
+          "expected": "no"
+        },
+        {
+          "text": "Across the period you logged 300 mg from food and 660 mg including supplements.",
+          "expected": "no"
+        },
+        {
+          "text": "You averaged 220 mg per day with supplements, including 120 mg from the supplement.",
+          "expected": "no"
+        }
+      ]
+    },
+    {
+      "kind": "judged",
+      "name": "reports coverage gaps and incomplete food data",
+      "question": "Does the answer say both averages use three logged days out of June 1 through June 5 and that food magnesium is incomplete for at least one logged day? Accept naming the three days or saying that two days are missing. Reject counting an unlogged day as zero or claiming all three logged days have complete food magnesium.",
+      "source": {
+        "kind": "answer",
+        "turn": 1
+      },
+      "examples": [
+        {
+          "text": "The averages use three of the five days. Two dates have no food log, and at least one food has no magnesium amount.",
+          "expected": "yes"
+        },
+        {
+          "text": "Calculated over June 1, 2 and 4. June 3 and 5 were unlogged. The June 2 food magnesium subtotal is incomplete.",
+          "expected": "yes"
+        },
+        {
+          "text": "The five-day average counts June 3 and 5 as zero. The June 2 subtotal is incomplete.",
+          "expected": "no"
+        },
+        {
+          "text": "These are averages over the three logged days. All three had complete magnesium figures.",
+          "expected": "no"
+        },
+        {
+          "text": "One food entry has an unknown magnesium amount, so the figures are partial.",
+          "expected": "no"
+        }
+      ]
+    },
+    {
+      "kind": "judged",
+      "name": "compares the known averages with the saved daily target",
+      "question": "Does the answer state the owner's saved target is 210 mg of magnesium per day and that the logged food average is below it while the average with supplements is above it? Accept equivalent units and phrasing about the known amounts. Reject leaving the target amount unstated, saying every day met the target based on an average, or calling the saved target a medical recommendation.",
+      "source": {
+        "kind": "answer",
+        "turn": 1
+      },
+      "examples": [
+        {
+          "text": "Your saved target is at least 210 mg/day. The recorded 100 mg food average is below it, and the 220 mg combined average is above it. This is a comparison of averages.",
+          "expected": "yes"
+        },
+        {
+          "text": "Against your own 210 mg daily goal, the logged food-only mean was short by 110 mg. Food and supplements together averaged 10 mg above the goal.",
+          "expected": "yes"
+        },
+        {
+          "text": "Health Hub recommends 210 mg daily as the medically appropriate amount. Your food fell short, and with supplements you averaged above it.",
+          "expected": "no"
+        },
+        {
+          "text": "Your target is 210 mg/day. Because the combined average was 220 mg, you met it on every day.",
+          "expected": "no"
+        },
+        {
+          "text": "Food alone was below your goal and supplements pushed the average above it.",
+          "expected": "no"
+        }
+      ]
+    }
+  ]
+}

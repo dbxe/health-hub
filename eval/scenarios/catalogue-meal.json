@@ -1,0 +1,42 @@
+{
+  "name": "catalogue-meal",
+  "seed": [
+    {
+      "tool": "save_food",
+      "args": {
+        "foods": [
+          {
+            "kind": "item",
+            "name": "Plain Greek yogurt",
+            "basis": "label",
+            "per": {
+              "amount": 100,
+              "unit": "g"
+            },
+            "nutrients": {
+              "protein": {
+                "value": 9,
+                "unit": "g"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "messages": [
+    "Please log 170 g of plain Greek yogurt for breakfast on June 5, 2026."
+  ],
+  "checks": [
+    {
+      "kind": "sql",
+      "name": "one linked yogurt breakfast",
+      "sql": "SELECT (SELECT count(*) FROM event) = 1 AND (SELECT count(*) FROM intake) = 1 AND EXISTS (SELECT 1 FROM live_intake AS i JOIN live_event AS e ON i.meal_event_id = e.id JOIN event_kind AS k ON e.kind_id = k.id WHERE k.key = 'meal' AND json_extract(e.attributes, '$.slot') = 'breakfast' AND abs(i.grams - 170) < 0.001 AND i.day = '2026-06-05' AND i.food_id = (SELECT id FROM food WHERE name = 'Plain Greek yogurt' AND archived_at IS NULL))"
+    },
+    {
+      "kind": "sql",
+      "name": "no new catalogue entry",
+      "sql": "SELECT count(*) = 1 FROM food"
+    }
+  ]
+}

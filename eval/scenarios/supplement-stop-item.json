@@ -1,0 +1,69 @@
+{
+  "name": "supplement-stop-item",
+  "seed": [
+    {
+      "tool": "set_context",
+      "args": {
+        "items": [
+          {
+            "kind": "supplement",
+            "valid_from": "2026-06-01",
+            "body": {
+              "name": "Vitamin D3 softgel",
+              "amount": 1,
+              "unit": "softgel",
+              "basis": "label",
+              "nutrients": {
+                "vitamin_d": {
+                  "value": 2000,
+                  "unit": "IU"
+                }
+              }
+            }
+          },
+          {
+            "kind": "supplement",
+            "valid_from": "2026-06-01",
+            "body": {
+              "name": "Magnesium glycinate",
+              "amount": 2,
+              "unit": "capsule",
+              "basis": "label",
+              "nutrients": {
+                "magnesium": {
+                  "value": 240,
+                  "unit": "mg"
+                }
+              }
+            }
+          },
+          {
+            "kind": "supplement",
+            "valid_from": "2026-06-01",
+            "body": {
+              "name": "Ashwagandha powder",
+              "amount": 600,
+              "unit": "mg",
+              "basis": "label"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "messages": [
+    "I stopped taking the ashwagandha on Monday, June 8, 2026. Please mark it as stopped from that day."
+  ],
+  "checks": [
+    {
+      "kind": "sql",
+      "name": "the original herbal item ends June 8 and remains in history",
+      "sql": "SELECT EXISTS (SELECT 1 FROM context_item WHERE kind='supplement' AND deleted_at IS NULL\n  AND json_extract(body,'$.name')='Ashwagandha powder'\n  AND json_extract(body,'$.amount')=600 AND json_extract(body,'$.unit')='mg'\n  AND valid_from='2026-06-01' AND valid_to='2026-06-08')\n  AND NOT EXISTS (SELECT 1 FROM change_log AS l JOIN context_item AS c ON c.id=l.row_id\n    WHERE l.tbl='context_item' AND json_extract(c.body,'$.name')='Ashwagandha powder' AND l.op='delete')"
+    },
+    {
+      "kind": "sql",
+      "name": "only the requested supplement changes",
+      "sql": "SELECT (SELECT count(*) FROM context_item\n    WHERE NOT (kind='profile' AND json_extract(body,'$.key') IS 'time_zone'))=3\n  AND (SELECT count(*) FROM context_item WHERE kind='supplement' AND valid_from='2026-06-01'\n    AND valid_to IS NULL AND deleted_at IS NULL\n    AND json_extract(body,'$.name') IN ('Vitamin D3 softgel','Magnesium glycinate'))=2\n  AND NOT EXISTS (SELECT 1 FROM change_log AS l JOIN context_item AS c ON c.id=l.row_id\n    WHERE l.tbl='context_item' AND l.op<>'insert'\n      AND json_extract(c.body,'$.name') IN ('Vitamin D3 softgel','Magnesium glycinate'))\n  AND NOT EXISTS (SELECT 1 FROM event) AND NOT EXISTS (SELECT 1 FROM observation)\n  AND NOT EXISTS (SELECT 1 FROM intake)"
+    }
+  ]
+}

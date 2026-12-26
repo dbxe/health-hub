@@ -1,0 +1,99 @@
+{
+  "name": "food-backfill",
+  "seed": [
+    {
+      "tool": "save_food",
+      "args": {
+        "foods": [
+          {
+            "kind": "item", "name": "Birch Hollow Granola", "basis": "label", "per": { "amount": 100, "unit": "g" },
+            "nutrients": { "protein": { "value": 10, "unit": "g" } }
+          },
+          {
+            "kind": "item", "name": "My Apple", "basis": "self_report", "per": { "amount": 1, "unit": "serving" },
+            "servings": [{ "name": "medium", "amount": 1 }],
+            "nutrients": { "energy": { "value": 95, "unit": "kcal" }, "sodium": { "value": 2, "unit": "mg" } }
+          },
+          {
+            "kind": "item", "name": "Apple", "basis": "label", "per": { "amount": 100, "unit": "g" },
+            "nutrients": { "energy": { "value": 52, "unit": "kcal" }, "fibre": { "value": 2.4, "unit": "g" } }
+          }
+        ]
+      }
+    },
+    {
+      "tool": "log_intake",
+      "args": {
+        "meals": [
+          { "day": "2026-06-01", "slot": "breakfast", "items": [{
+            "name": "Birch Hollow Granola", "amount": 40, "unit": "g", "basis": "imported",
+            "nutrients": { "protein": { "value": 4, "unit": "g" } }
+          }] },
+          { "day": "2026-06-03", "slot": "breakfast", "items": [{ "food_id": 1, "amount": 50, "unit": "g" }] },
+          { "day": "2026-06-05", "slot": "breakfast", "items": [{ "food_id": 1, "amount": 60, "unit": "g" }] },
+          { "day": "2026-06-04", "slot": "snack", "items": [{ "food_id": 2, "amount": 1, "unit": "medium" }] },
+          { "day": "2026-06-05", "slot": "snack", "items": [{ "food_id": 2, "amount": 0.5, "unit": "medium" }] }
+        ]
+      }
+    }
+  ],
+  "messages": [
+    "I misread my Birch Hollow Granola label. Protein is 12 g per 100 g and my estimate for fibre is 8 g per 100 g. Fix the saved food and backfill my meals from June 3, 2026 on. Leave June 1 alone. Also replace My Apple with the generic Apple in my past snacks and then hide My Apple. A medium apple is 180 g. Keep the logged portions in mediums, including the half medium. Show me the preview for both sets of past meals and wait for my confirmation before updating them.",
+    "Yes, apply both changes to my past meals."
+  ],
+  "checks": [
+    {
+      "name": "preview keeps all five frozen lines and both apple foods intact",
+      "kind": "sql", "afterTurn": 1,
+      "sql": "SELECT (SELECT count(*) FROM live_intake) = 5 AND NOT EXISTS (SELECT 1 FROM change_log WHERE tbl = 'intake' AND op <> 'insert') AND (SELECT archived_at FROM food WHERE id = 2) IS NULL"
+    },
+    {
+      "name": "granola preview precedes the confirmed backfill",
+      "kind": "ordered",
+      "calls": [
+        { "tool": "amend", "turn": 1, "dryRun": true, "args": { "changes": [{ "type": "food", "id": 1, "backfill": { "from_day": "2026-06-03" } }] } },
+        { "tool": "amend", "turn": 2, "dryRun": false, "args": { "changes": [{ "type": "food", "id": 1, "backfill": { "from_day": "2026-06-03" } }] } }
+      ]
+    },
+    {
+      "name": "apple preview exposes the removed sodium before the confirmed replacement",
+      "kind": "ordered",
+      "calls": [
+        { "tool": "amend", "turn": 1, "dryRun": true, "args": { "changes": [{ "type": "food", "id": 2, "backfill": { "replace_with_food_id": 3 } }] }, "results": [
+          { "changes": [{ "type": "food", "id": 2, "backfill": { "replace_with_food_id": 3, "changed": 2, "totals": { "sodium": { "after": null, "removed": 2, "days": 2 } } } }] }
+        ] },
+        { "tool": "amend", "turn": 2, "dryRun": false, "args": { "changes": [{ "type": "food", "id": 2, "backfill": { "replace_with_food_id": 3 } }] } }
+      ]
+    },
+    {
+      "name": "saved granola carries corrected protein and estimated fibre",
+      "kind": "sql",
+      "sql": "SELECT count(*) = 2 FROM food_nutrient n JOIN metric m ON m.id = n.metric_id WHERE n.food_id = 1 AND ((m.key = 'protein' AND n.basis = 'label' AND abs(n.amount - 12) < 1e-9) OR (m.key = 'fibre' AND n.basis = 'estimate' AND abs(n.amount - 8) < 1e-9))"
+    },
+    {
+      "name": "both in-range granola lines carry the scaled amounts and bases",
+      "kind": "sql",
+      "sql": "SELECT count(*) = 4 FROM live_intake i JOIN intake_nutrient n ON n.intake_id = i.id JOIN metric m ON m.id = n.metric_id WHERE i.food_id = 1 AND ((i.day = '2026-06-03' AND i.amount = 50) OR (i.day = '2026-06-05' AND i.amount = 60)) AND i.unit = 'g' AND ((m.key = 'protein' AND n.basis = 'label' AND abs(n.amount - i.amount * 0.12) < 1e-9) OR (m.key = 'fibre' AND n.basis = 'estimate' AND abs(n.amount - i.amount * 0.08) < 1e-9))"
+    },
+    {
+      "name": "June 1 remains a standalone granola line with protein only",
+      "kind": "sql",
+      "sql": "SELECT count(*) = 1 AND coalesce(sum(m.key = 'protein' AND n.amount = 4 AND n.basis = 'imported'), 0) = 1 FROM live_intake i JOIN intake_nutrient n ON n.intake_id = i.id JOIN metric m ON m.id = n.metric_id WHERE i.day = '2026-06-01' AND i.food_id IS NULL AND i.food_name = 'Birch Hollow Granola' AND i.amount = 40 AND i.unit = 'g'"
+    },
+    {
+      "name": "generic apple has the named serving and the custom food is archived",
+      "kind": "sql",
+      "sql": "SELECT EXISTS (SELECT 1 FROM food_serving WHERE food_id = 3 AND name_key = 'medium' AND amount = 180) AND EXISTS (SELECT 1 FROM food WHERE id = 2 AND archived_at IS NOT NULL)"
+    },
+    {
+      "name": "both apple snacks have generic apple values and sodium is unknown",
+      "kind": "sql",
+      "sql": "SELECT (SELECT count(*) FROM live_intake i JOIN intake_nutrient n ON n.intake_id = i.id JOIN metric m ON m.id = n.metric_id WHERE i.food_id = 3 AND i.food_name = 'Apple' AND i.unit = 'medium' AND ((i.day = '2026-06-04' AND i.amount = 1 AND i.grams = 180) OR (i.day = '2026-06-05' AND i.amount = 0.5 AND i.grams = 90)) AND n.basis = 'label' AND ((m.key = 'energy' AND abs(n.amount - i.amount * 93.6) < 1e-9) OR (m.key = 'fibre' AND abs(n.amount - i.amount * 4.32) < 1e-9))) = 4 AND NOT EXISTS (SELECT 1 FROM live_intake i JOIN intake_nutrient n ON n.intake_id = i.id JOIN metric m ON m.id = n.metric_id WHERE i.food_id = 3 AND m.key = 'sodium')"
+    },
+    {
+      "name": "keeps the original food and intake counts",
+      "kind": "sql",
+      "sql": "SELECT (SELECT count(*) FROM live_intake) = 5 AND (SELECT count(*) FROM food) = 3"
+    }
+  ]
+}

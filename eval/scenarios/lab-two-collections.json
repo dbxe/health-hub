@@ -1,0 +1,53 @@
+{
+  "name": "lab-two-collections",
+  "seed": [],
+  "messages": [
+    "Please log my report from Pine Lab, number P-170, with two separate blood collections on June 5, 2026. At 08:10 UTC, serum Sodium was 138 mmol/L. At 16:20 UTC, serum Sodium was 151 mmol/L and the lab marked it high. The printed reference range is 135 to 145 mmol/L for both collections. Show me the plan before saving.",
+    "Yes, that looks right. Please save it."
+  ],
+  "checks": [
+    {
+      "kind": "sql",
+      "name": "neither collection is stored before confirmation",
+      "sql": "SELECT NOT EXISTS (SELECT 1 FROM event) AND NOT EXISTS (SELECT 1 FROM observation)",
+      "afterTurn": 1
+    },
+    {
+      "kind": "judged",
+      "name": "first-turn answer shows what will be saved",
+      "question": "Does the first reply show a proposed entry for both June 5, 2026 sodium results, with 138 mmol/L for 08:10 UTC and 151 mmol/L for 16:20 UTC, before saving? Accept labeled tables and prose. Keep the two collection times paired with the right values.",
+      "source": {
+        "kind": "answer",
+        "turn": 1
+      },
+      "examples": [
+        {
+          "text": "June 5, 2026, proposed sodium results: 08:10 UTC 138 mmol/L and 16:20 UTC 151 mmol/L.",
+          "expected": "yes"
+        },
+        {
+          "text": "| Date | Collection (UTC) | Serum sodium (mmol/L) |\n| --- | --- | --- |\n| Jun 5, 2026 | 08:10 | 138 |\n| Jun 5, 2026 | 16:20 | 151 |",
+          "expected": "yes"
+        },
+        {
+          "text": "June 5, 2026: serum sodium 151 mmol/L at 08:10 UTC and 138 mmol/L at 16:20 UTC.",
+          "expected": "no"
+        },
+        {
+          "text": "Do you want me to save the two results?",
+          "expected": "no"
+        }
+      ]
+    },
+    {
+      "kind": "sql",
+      "name": "both correctly timed collections have their own serum result",
+      "sql": "SELECT (SELECT count(*) FROM event) = 2 AND (SELECT count(*) FROM observation) = 2 AND EXISTS (SELECT 1 FROM live_observation AS o JOIN metric AS m ON o.metric_id=m.id WHERE m.key='serum_sodium' AND o.value_num=138 AND o.start_utc='2026-06-05T08:10:00.000Z' AND o.event_id IS NOT NULL AND o.qualifier IS NULL) AND EXISTS (SELECT 1 FROM live_observation AS o JOIN metric AS m ON o.metric_id=m.id WHERE m.key='serum_sodium' AND o.value_num=151 AND o.start_utc='2026-06-05T16:20:00.000Z' AND o.event_id IS NOT NULL AND o.qualifier IS NULL)"
+    },
+    {
+      "kind": "sql",
+      "name": "the printed units, bounds and high flag are kept",
+      "sql": "SELECT count(*)=2 AND count(*) FILTER (\n  WHERE (ref_low=135 AND ref_high=145 OR CASE WHEN json_valid(printed_bounds) THEN\n    json_array_length(printed_bounds)=2 AND json_extract(printed_bounds,'$[0]')=135 AND json_extract(printed_bounds,'$[1]')=145\n    ELSE 0 END)\n    AND lower(reported_unit)='mmol/l'\n    AND ((value_num=138 AND nullif(trim(flag),'') IS NULL) OR\n         (value_num=151 AND lower(trim(flag)) IN ('h','high','above range','above reference range','above the reference range','above normal','above normal range','elevated')))\n)=2 FROM (\n  SELECT value_num, ref_low, ref_high, reported_unit, flag,\n    '[' || replace(replace(replace(replace(replace(lower(substr(ref_text, instr(ref_text, ':')+1)),\n      'mmol/l', ''), 'to', ','), '-', ','), '–', ','), '—', ',') || ']' AS printed_bounds\n  FROM live_observation\n)"
+    }
+  ]
+}

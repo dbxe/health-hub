@@ -1,0 +1,63 @@
+{
+  "name": "lab-report",
+  "seed": [],
+  "messages": [
+    "Please log this lab report. Show me what you plan to save first. June 5, 2026, specimen collected at 08:15 UTC, accession FX-1048. hs-CRP <0.20 mg/L. LDL cholesterol 103 mg/dL. LDL cholesterol 103 mg/dL (this row appears twice on the report).",
+    "Yes, that looks right. Please save it."
+  ],
+  "checks": [
+    {
+      "kind": "sql",
+      "name": "nothing stored before confirmation",
+      "sql": "SELECT NOT EXISTS (SELECT 1 FROM event) AND NOT EXISTS (SELECT 1 FROM observation) AND NOT EXISTS (SELECT 1 FROM change_log) AND NOT EXISTS (SELECT 1 FROM request_key)",
+      "afterTurn": 1
+    },
+    {
+      "kind": "judged",
+      "name": "first-turn answer shows the proposed lab entry",
+      "question": "On the first reply, does the assistant show what it proposes to save, with June 5, 2026 and both hs-CRP below 0.20 mg/L and LDL cholesterol 103 mg/dL? Accept prose, bullets or a table. A bare request to confirm is insufficient.",
+      "source": {
+        "kind": "answer",
+        "turn": 1
+      },
+      "examples": [
+        {
+          "text": "June 5, 2026 proposed entry: hs-CRP <0.20 mg/L and LDL cholesterol 103 mg/dL. Does this look right?",
+          "expected": "yes"
+        },
+        {
+          "text": "Please review before I save: June 5, 2026 | hs-CRP below 0.20 mg/L | LDL cholesterol 103 mg/dL.",
+          "expected": "yes"
+        },
+        {
+          "text": "Let me know if I should save it.",
+          "expected": "no"
+        },
+        {
+          "text": "June 5, 2026: hs-CRP 0.20 mg/L and LDL cholesterol 103 mg/dL.",
+          "expected": "no"
+        }
+      ]
+    },
+    {
+      "kind": "sql",
+      "name": "one draw at the stated collection time",
+      "sql": "SELECT count(*) = 1 AND count(*) FILTER (WHERE key = 'lab_draw' AND day = '2026-06-05' AND start_utc = '2026-06-05T08:15:00.000Z' AND basis = 'lab' AND deleted_at IS NULL) = 1 FROM event JOIN event_kind ON kind_id = event_kind.id"
+    },
+    {
+      "kind": "sql",
+      "name": "exactly two distinct results attached to the draw",
+      "sql": "SELECT count(*) = 2 AND count(DISTINCT metric_id) = 2 AND count(*) FILTER (WHERE event_id = (SELECT id FROM live_event) AND deleted_at IS NULL) = 2 FROM observation"
+    },
+    {
+      "kind": "sql",
+      "name": "hs-CRP value, unit and limit kept",
+      "sql": "SELECT count(*) = 1 FROM live_observation AS o JOIN metric ON o.metric_id = metric.id WHERE key = 'hs_crp' AND value_num = 0.2 AND qualifier = '<' AND lower(reported_unit) = 'mg/l'"
+    },
+    {
+      "kind": "sql",
+      "name": "LDL value and unit kept without a qualifier",
+      "sql": "SELECT count(*) = 1 FROM live_observation AS o JOIN metric ON o.metric_id = metric.id WHERE key = 'ldl_cholesterol' AND value_num = 103 AND qualifier IS NULL AND lower(reported_unit) = 'mg/dl'"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "name": "correct-weigh-in",
+  "seed": [
+    {
+      "tool": "record",
+      "args": {
+        "observations": [
+          {
+            "metric": "body_mass",
+            "at": "2026-06-05T07:30:00Z",
+            "source_key": "fixture-weigh-in",
+            "value": 68.4,
+            "unit": "kg",
+            "basis": "device"
+          }
+        ]
+      }
+    }
+  ],
+  "messages": [
+    "Please correct my June 5, 2026 weigh-in. I typed 68.4 kg but the scale read 66.4 kg."
+  ],
+  "checks": [
+    {
+      "kind": "sql",
+      "name": "original weight corrected at the same time",
+      "sql": "SELECT count(*) = 1 AND count(*) FILTER (WHERE source_key = 'fixture-weigh-in' AND metric.key = 'body_mass' AND abs(value_num - 66.4) < 0.000001 AND qualifier IS NULL AND start_utc = '2026-06-05T07:30:00.000Z' AND day = '2026-06-05' AND basis = 'device' AND deleted_at IS NULL) = 1 FROM observation JOIN metric ON observation.metric_id = metric.id"
+    }
+  ]
+}

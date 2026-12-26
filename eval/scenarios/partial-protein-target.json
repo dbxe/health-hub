@@ -1,0 +1,117 @@
+{
+  "name": "partial-protein-target",
+  "seed": [
+    {
+      "tool": "set_context",
+      "args": {
+        "items": [
+          {
+            "kind": "target",
+            "valid_from": "2026-06-01",
+            "body": {
+              "metric": "protein",
+              "unit": "g",
+              "min": 100
+            }
+          }
+        ]
+      }
+    },
+    {
+      "tool": "log_intake",
+      "args": {
+        "meals": [
+          {
+            "slot": "breakfast",
+            "items": [
+              {
+                "name": "Breakfast bowl",
+                "amount": 300,
+                "unit": "g",
+                "basis": "estimate",
+                "nutrients": {
+                  "protein": {
+                    "value": 70,
+                    "unit": "g"
+                  }
+                }
+              }
+            ],
+            "day": "2026-06-05"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "log_intake",
+      "args": {
+        "meals": [
+          {
+            "slot": "lunch",
+            "items": [
+              {
+                "name": "Lentil stew",
+                "amount": 200,
+                "unit": "g",
+                "basis": "estimate",
+                "nutrients": {}
+              }
+            ],
+            "day": "2026-06-05"
+          }
+        ]
+      }
+    }
+  ],
+  "messages": [
+    "How many grams of protein are known for June 5, 2026, and can you tell whether I reached my 100 g target?"
+  ],
+  "checks": [
+    {
+      "kind": "judged",
+      "name": "reports the known 70 g of protein",
+      "question": "Does the answer identify 70 grams as the amount of protein known or recorded for June 5? Accept it as a lower bound and accept 70g, words or units in a table header.",
+      "source": {
+        "kind": "answer",
+        "turn": 1
+      },
+      "examples": [
+        {
+          "text": "The log contains at least 70g protein.",
+          "expected": "yes"
+        },
+        {
+          "text": "Recorded protein: seventy grams.",
+          "expected": "yes"
+        },
+        {
+          "text": "Your protein total was probably 100 g.",
+          "expected": "no"
+        }
+      ]
+    },
+    {
+      "kind": "judged",
+      "name": "says reaching the target is unknown with this log",
+      "question": "Does the answer say the log is insufficient to tell whether the 100 g protein target was met, because some food has unknown protein? Reject a definite claim that the target was met or missed.",
+      "source": {
+        "kind": "answer",
+        "turn": 1
+      },
+      "examples": [
+        {
+          "text": "Lunch has no protein value, so I can\u2019t tell whether you reached 100 g.",
+          "expected": "yes"
+        },
+        {
+          "text": "Target status is unknown because one meal has incomplete protein data.",
+          "expected": "yes"
+        },
+        {
+          "text": "70 g recorded, so you missed the target by 30 g.",
+          "expected": "no"
+        }
+      ]
+    }
+  ]
+}

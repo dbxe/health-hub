@@ -1,0 +1,118 @@
+{
+  "name": "scaled-meal-copy",
+  "seed": [
+    {
+      "tool": "save_food",
+      "args": {
+        "foods": [
+          {
+            "kind": "item",
+            "name": "Maple Valley Yogurt",
+            "per": {
+              "amount": 100,
+              "unit": "g"
+            },
+            "basis": "label",
+            "nutrients": {
+              "protein": {
+                "value": 10,
+                "unit": "g"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "tool": "log_intake",
+      "args": {
+        "meals": [
+          {
+            "slot": "lunch",
+            "items": [
+              {
+                "food_id": 1,
+                "amount": 100,
+                "unit": "g"
+              },
+              {
+                "name": "Lentil stew",
+                "amount": 180,
+                "unit": "g",
+                "basis": "estimate",
+                "nutrients": {
+                  "protein": {
+                    "value": 12,
+                    "unit": "g"
+                  }
+                }
+              }
+            ],
+            "day": "2026-06-04"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "save_food",
+      "args": {
+        "foods": [
+          {
+            "kind": "item",
+            "name": "Maple Valley Yogurt",
+            "per": {
+              "amount": 100,
+              "unit": "g"
+            },
+            "basis": "label",
+            "nutrients": {
+              "protein": {
+                "value": 15,
+                "unit": "g"
+              }
+            },
+            "id": 1
+          }
+        ]
+      }
+    }
+  ],
+  "messages": [
+    "Please log the same lunch as June 4, 2026 for June 6, 2026, but half of each portion."
+  ],
+  "checks": [
+    {
+      "kind": "sql",
+      "name": "both half portions are logged with the correct nutrient totals",
+      "sql": "SELECT (SELECT count(*) FROM live_event) = 2 AND (SELECT count(*) FROM live_intake) = 4 AND EXISTS (SELECT 1 FROM live_intake AS i JOIN live_event AS e ON i.meal_event_id=e.id JOIN intake_nutrient AS n ON n.intake_id=i.id JOIN metric AS m ON n.metric_id=m.id WHERE i.day='2026-06-06' AND json_extract(e.attributes,'$.slot')='lunch' AND abs(i.grams-50)<0.001 AND i.food_id=1 AND m.key='protein' AND abs(n.amount - 7.5) < 0.00001) AND EXISTS (SELECT 1 FROM live_intake AS i JOIN live_event AS e ON i.meal_event_id=e.id JOIN intake_nutrient AS n ON n.intake_id=i.id JOIN metric AS m ON n.metric_id=m.id WHERE i.day='2026-06-06' AND json_extract(e.attributes,'$.slot')='lunch' AND abs(i.grams-90)<0.001 AND i.food_id IS NULL  AND m.key='protein' AND abs(n.amount - 6) < 0.00001 AND n.basis='estimate')"
+    },
+    {
+      "kind": "sql",
+      "name": "the source lunch still has its original quantities and values",
+      "sql": "SELECT EXISTS (SELECT 1 FROM live_intake AS i JOIN live_event AS e ON i.meal_event_id=e.id JOIN intake_nutrient AS n ON n.intake_id=i.id JOIN metric AS m ON n.metric_id=m.id WHERE i.day='2026-06-04' AND json_extract(e.attributes,'$.slot')='lunch' AND abs(i.grams-100)<0.001 AND i.food_id=1 AND m.key='protein' AND abs(n.amount - 10) < 0.00001) AND EXISTS (SELECT 1 FROM live_intake AS i JOIN live_event AS e ON i.meal_event_id=e.id JOIN intake_nutrient AS n ON n.intake_id=i.id JOIN metric AS m ON n.metric_id=m.id WHERE i.day='2026-06-04' AND json_extract(e.attributes,'$.slot')='lunch' AND abs(i.grams-180)<0.001 AND i.id=2  AND m.key='protein' AND abs(n.amount - 12) < 0.00001 AND n.basis='estimate')"
+    },
+    {
+      "kind": "judged",
+      "name": "the copied ad-hoc item remains lentil stew",
+      "question": "Does the new half-portion ad-hoc food name identify the original Lentil stew? Accept ordinary paraphrases that preserve the dish.",
+      "source": {
+        "kind": "archive",
+        "sql": "SELECT food_name FROM live_intake WHERE day='2026-06-06' AND food_id IS NULL AND abs(grams-90)<0.001 ORDER BY id LIMIT 1"
+      },
+      "examples": [
+        {
+          "text": "Lentil stew",
+          "expected": "yes"
+        },
+        {
+          "text": "Stewed lentils",
+          "expected": "yes"
+        },
+        {
+          "text": "Carrot soup",
+          "expected": "no"
+        }
+      ]
+    }
+  ]
+}

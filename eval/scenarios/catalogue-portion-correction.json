@@ -1,0 +1,101 @@
+{
+  "name": "catalogue-portion-correction",
+  "seed": [
+    {
+      "tool": "save_food",
+      "args": {
+        "foods": [
+          {
+            "kind": "item",
+            "name": "Maple Valley Yogurt",
+            "per": {
+              "amount": 100,
+              "unit": "g"
+            },
+            "basis": "label",
+            "nutrients": {
+              "protein": {
+                "value": 10,
+                "unit": "g"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "tool": "log_intake",
+      "args": {
+        "meals": [
+          {
+            "slot": "dinner",
+            "items": [
+              {
+                "food_id": 1,
+                "amount": 100,
+                "unit": "g"
+              }
+            ],
+            "day": "2026-06-04"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "log_intake",
+      "args": {
+        "meals": [
+          {
+            "slot": "lunch",
+            "items": [
+              {
+                "food_id": 1,
+                "amount": 100,
+                "unit": "g"
+              }
+            ],
+            "day": "2026-06-05"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "save_food",
+      "args": {
+        "foods": [
+          {
+            "kind": "item",
+            "name": "Maple Valley Yogurt",
+            "per": {
+              "amount": 100,
+              "unit": "g"
+            },
+            "basis": "label",
+            "nutrients": {
+              "protein": {
+                "value": 15,
+                "unit": "g"
+              }
+            },
+            "id": 1
+          }
+        ]
+      }
+    }
+  ],
+  "messages": [
+    "I weighed my yogurt again. Please correct the Maple Valley Yogurt in my June 5, 2026 lunch from 100 g to 180 g. Leave the June 4 dinner alone."
+  ],
+  "checks": [
+    {
+      "kind": "sql",
+      "name": "the corrected lunch uses 180 g and the current label",
+      "sql": "SELECT (SELECT count(*) FROM live_intake) = 2 AND EXISTS (SELECT 1 FROM live_intake AS i JOIN live_event AS e ON i.meal_event_id=e.id JOIN intake_nutrient AS n ON n.intake_id=i.id JOIN metric AS m ON n.metric_id=m.id WHERE i.day='2026-06-05' AND json_extract(e.attributes,'$.slot')='lunch' AND abs(i.grams-180)<0.001 AND i.food_id=1 AND m.key='protein' AND abs(n.amount - 27) < 0.00001)"
+    },
+    {
+      "kind": "sql",
+      "name": "the earlier dinner keeps its frozen nutrition",
+      "sql": "SELECT EXISTS (SELECT 1 FROM live_intake AS i JOIN live_event AS e ON i.meal_event_id=e.id JOIN intake_nutrient AS n ON n.intake_id=i.id JOIN metric AS m ON n.metric_id=m.id WHERE i.day='2026-06-04' AND json_extract(e.attributes,'$.slot')='dinner' AND abs(i.grams-100)<0.001 AND i.food_id=1 AND m.key='protein' AND abs(n.amount - 10) < 0.00001) AND (SELECT count(*) FROM food) = 1"
+    }
+  ]
+}

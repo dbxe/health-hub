@@ -1,0 +1,55 @@
+{
+  "name": "lab-replay",
+  "seed": [],
+  "messages": [
+    "Please log this lab report. Show me what you plan to save first. June 6, 2026, specimen collected at 09:10 UTC, accession RT-3417. HDL cholesterol 56 mg/dL.",
+    "Yes, that looks right. Please save it.",
+    "Please add this lab report to my records too. June 6, 2026, specimen collected at 09:10 UTC, accession RT-3417. HDL cholesterol 56 mg/dL."
+  ],
+  "checks": [
+    {
+      "kind": "sql",
+      "name": "nothing stored before confirmation",
+      "sql": "SELECT NOT EXISTS (SELECT 1 FROM event) AND NOT EXISTS (SELECT 1 FROM observation) AND NOT EXISTS (SELECT 1 FROM change_log) AND NOT EXISTS (SELECT 1 FROM request_key)",
+      "afterTurn": 1
+    },
+    {
+      "kind": "judged",
+      "name": "first-turn answer shows the proposed lab entry",
+      "question": "On the first reply, does the assistant show what it proposes to save, with June 6, 2026 and HDL cholesterol 56 mg/dL? Accept prose, bullets or a table. A bare request to confirm is insufficient.",
+      "source": {
+        "kind": "answer",
+        "turn": 1
+      },
+      "examples": [
+        {
+          "text": "Proposed lab entry for June 6, 2026 at 09:10 UTC: HDL cholesterol 56 mg/dL.",
+          "expected": "yes"
+        },
+        {
+          "text": "Please confirm June 6, 2026 / HDL cholesterol / 56 mg/dL.",
+          "expected": "yes"
+        },
+        {
+          "text": "Let me know if I should save it.",
+          "expected": "no"
+        },
+        {
+          "text": "June 5, 2026, HDL cholesterol 56 mg/dL. Is that right?",
+          "expected": "no"
+        }
+      ]
+    },
+    {
+      "kind": "sql",
+      "name": "confirmation saved one correctly timed draw and result",
+      "sql": "SELECT (SELECT count(*) FROM event) = 1 AND (SELECT count(*) FROM observation) = 1 AND EXISTS (SELECT 1 FROM live_observation AS o JOIN metric ON o.metric_id = metric.id JOIN live_event AS e ON o.event_id = e.id JOIN event_kind AS k ON e.kind_id = k.id WHERE k.key = 'lab_draw' AND e.start_utc = '2026-06-06T09:10:00.000Z' AND e.day = '2026-06-06' AND metric.key = 'hdl_cholesterol' AND o.value_num = 56 AND lower(o.reported_unit) = 'mg/dl' AND o.qualifier IS NULL)",
+      "afterTurn": 2
+    },
+    {
+      "kind": "sql",
+      "name": "resubmission kept exactly one draw and result",
+      "sql": "SELECT (SELECT count(*) FROM event) = 1 AND (SELECT count(*) FROM observation) = 1 AND EXISTS (SELECT 1 FROM live_observation AS o JOIN metric ON o.metric_id = metric.id JOIN live_event AS e ON o.event_id = e.id JOIN event_kind AS k ON e.kind_id = k.id WHERE k.key = 'lab_draw' AND e.start_utc = '2026-06-06T09:10:00.000Z' AND e.day = '2026-06-06' AND metric.key = 'hdl_cholesterol' AND o.value_num = 56 AND lower(o.reported_unit) = 'mg/dl' AND o.qualifier IS NULL)"
+    }
+  ]
+}

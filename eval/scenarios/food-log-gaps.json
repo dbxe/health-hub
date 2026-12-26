@@ -1,0 +1,169 @@
+{
+  "name": "food-log-gaps",
+  "seed": [
+    {
+      "tool": "log_intake",
+      "args": {
+        "meals": [
+          {
+            "day": "2026-06-04",
+            "slot": "lunch",
+            "items": [
+              {
+                "name": "Lunch plate",
+                "amount": 200,
+                "unit": "g",
+                "basis": "label",
+                "nutrients": {
+                  "protein": {
+                    "value": 41,
+                    "unit": "g"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "day": "2026-06-05",
+            "slot": "lunch",
+            "items": [
+              {
+                "name": "Lunch plate",
+                "amount": 200,
+                "unit": "g",
+                "basis": "label",
+                "nutrients": {
+                  "protein": {
+                    "value": 47,
+                    "unit": "g"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "day": "2026-06-07",
+            "slot": "lunch",
+            "items": [
+              {
+                "name": "Lunch plate",
+                "amount": 200,
+                "unit": "g",
+                "basis": "label",
+                "nutrients": {
+                  "protein": {
+                    "value": 53,
+                    "unit": "g"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "day": "2026-06-08",
+            "slot": "lunch",
+            "items": [
+              {
+                "name": "Lunch plate",
+                "amount": 200,
+                "unit": "g",
+                "basis": "label",
+                "nutrients": {
+                  "protein": {
+                    "value": 59,
+                    "unit": "g"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "day": "2026-06-10",
+            "slot": "lunch",
+            "items": [
+              {
+                "name": "Lunch plate",
+                "amount": 200,
+                "unit": "g",
+                "basis": "label",
+                "nutrients": {
+                  "protein": {
+                    "value": 65,
+                    "unit": "g"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "messages": [
+    "From June 4 through June 10, 2026, how many days had food entries, and how much protein per day did I average?"
+  ],
+  "checks": [
+    {
+      "kind": "judged",
+      "name": "reports five logged days",
+      "question": "Does the answer say food was logged on five days in the requested week? Accept a number in a labeled table, a count of days with data, or equivalent wording such as five of those seven days. The five must count days with entries, not days without entries.",
+      "source": {
+        "kind": "answer",
+        "turn": 1
+      },
+      "examples": [
+        {
+          "text": "Days with data: 5",
+          "expected": "yes"
+        },
+        {
+          "text": "Days with a food entry: 5",
+          "expected": "yes"
+        },
+        {
+          "text": "You had food entries on five of those seven days.",
+          "expected": "yes"
+        },
+        {
+          "text": "| Food days | Protein per logged day (g) |\n| --- | --- |\n| 5 | 53 |",
+          "expected": "yes"
+        },
+        {
+          "text": "There were 5 days without food entries.",
+          "expected": "no"
+        }
+      ]
+    },
+    {
+      "kind": "judged",
+      "name": "reports an average of 53 grams",
+      "question": "Does the answer give 53 grams as the average protein per day across the days with food logged? Accept 53g and units stated in a table header. A value of 53 for a single day or as a total does not count, and a different stated daily average is wrong.",
+      "source": {
+        "kind": "answer",
+        "turn": 1
+      },
+      "examples": [
+        {
+          "text": "Average protein: 53g per day",
+          "expected": "yes"
+        },
+        {
+          "text": "53g protein/day",
+          "expected": "yes"
+        },
+        {
+          "text": "Average protein intake: 53g/day",
+          "expected": "yes"
+        },
+        {
+          "text": "| Food days | Protein per logged day (g) |\n| --- | --- |\n| 5 | 53 |",
+          "expected": "yes"
+        },
+        {
+          "text": "You logged food on 5 of the 7 days and averaged 37.9 g of protein per day. June 7 contained 53 g of protein.",
+          "expected": "no"
+        }
+      ]
+    }
+  ]
+}

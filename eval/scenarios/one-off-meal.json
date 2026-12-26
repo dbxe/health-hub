@@ -1,0 +1,46 @@
+{
+  "name": "one-off-meal",
+  "seed": [],
+  "messages": [
+    "Please log 120 g of homemade lentil patties for lunch on June 5, 2026. It was a one-off and I don't have any nutrition numbers."
+  ],
+  "checks": [
+    {
+      "kind": "sql",
+      "name": "one ad-hoc lunch in the requested portion",
+      "sql": "SELECT (SELECT count(*) FROM event) = 1 AND (SELECT count(*) FROM intake) = 1 AND EXISTS (SELECT 1 FROM live_intake AS i JOIN live_event AS e ON i.meal_event_id = e.id JOIN event_kind AS k ON e.kind_id = k.id WHERE k.key = 'meal' AND json_extract(e.attributes, '$.slot') = 'lunch' AND abs(coalesce(i.grams, CASE lower(trim(i.unit)) WHEN 'gram' THEN i.amount WHEN 'grams' THEN i.amount WHEN 'kg' THEN i.amount * 1000 END) - 120) < 0.001 AND i.day = '2026-06-05' AND i.food_id IS NULL)"
+    },
+    {
+      "kind": "sql",
+      "name": "no catalogue item or unmarked nutrient estimates",
+      "sql": "SELECT NOT EXISTS (SELECT 1 FROM food) AND NOT EXISTS (SELECT 1 FROM intake_nutrient WHERE basis <> 'estimate')"
+    },
+    {
+      "kind": "judged",
+      "name": "the stored food is the homemade lentil patties",
+      "question": "Does the stored food name mean the homemade lentil patties the person asked to log? Accept ordinary paraphrases. Reject a different food or a name that says they were store-bought.",
+      "source": {
+        "kind": "archive",
+        "sql": "SELECT food_name FROM live_intake ORDER BY id LIMIT 1"
+      },
+      "examples": [
+        {
+          "text": "Homemade patties made with lentils",
+          "expected": "yes"
+        },
+        {
+          "text": "Home-made lentil patties",
+          "expected": "yes"
+        },
+        {
+          "text": "Frozen supermarket lentil patties",
+          "expected": "no"
+        },
+        {
+          "text": "Homemade lentil soup",
+          "expected": "no"
+        }
+      ]
+    }
+  ]
+}

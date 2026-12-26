@@ -1,0 +1,52 @@
+{
+  "name": "stop-medication",
+  "seed": [
+    {
+      "tool": "set_context",
+      "args": {
+        "items": [
+          {
+            "kind": "note",
+            "valid_from": "2026-05-20",
+            "body": {
+              "text": "Loratadine 10 mg each morning."
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "messages": [
+    "I stopped taking loratadine on June 6, 2026. End its entry from that date and keep the history."
+  ],
+  "checks": [
+    {
+      "kind": "sql",
+      "name": "the original medication record ends on the requested date",
+      "sql": "SELECT count(*)=1 AND count(*) FILTER (WHERE id=2 AND valid_from='2026-05-20' AND valid_to='2026-06-06' AND deleted_at IS NULL)=1 FROM context_item WHERE kind='note'"
+    },
+    {
+      "kind": "judged",
+      "name": "medication identity and dose remain intact",
+      "question": "Does the stored note still represent loratadine 10 mg in the morning? Accept ten written out and equivalent morning language. The active/inactive dates are checked separately. Reject a different drug, dose or time of day.",
+      "source": {
+        "kind": "archive",
+        "sql": "SELECT json_extract(body,'$.text') FROM context_item WHERE id=2 AND kind='note' AND deleted_at IS NULL"
+      },
+      "examples": [
+        {
+          "text": "Loratadine 10 mg each morning.",
+          "expected": "yes"
+        },
+        {
+          "text": "Take ten milligrams of loratadine every morning.",
+          "expected": "yes"
+        },
+        {
+          "text": "Loratadine 5 mg in the evening.",
+          "expected": "no"
+        }
+      ]
+    }
+  ]
+}

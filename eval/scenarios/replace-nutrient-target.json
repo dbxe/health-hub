@@ -1,0 +1,36 @@
+{
+  "name": "replace-nutrient-target",
+  "seed": [
+    {
+      "tool": "set_context",
+      "args": {
+        "items": [
+          {
+            "kind": "target",
+            "valid_from": "2026-06-01",
+            "body": {
+              "metric": "protein",
+              "unit": "g",
+              "min": 95
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "messages": [
+    "Starting June 6, 2026, change my daily protein target from at least 95 g to at least 110 g. Keep the previous target in my history for the days it applied."
+  ],
+  "checks": [
+    {
+      "kind": "sql",
+      "name": "the previous minimum remains in history up to the new start date",
+      "sql": "SELECT EXISTS (SELECT 1 FROM context_item WHERE kind='target' AND deleted_at IS NULL AND valid_from='2026-06-01' AND valid_to='2026-06-06' AND json_extract(body,'$.metric')='protein' AND json_extract(body,'$.unit')='g' AND json_extract(body,'$.min')=95)"
+    },
+    {
+      "kind": "sql",
+      "name": "only the new minimum applies from June 6",
+      "sql": "SELECT (SELECT count(*) FROM context_item WHERE kind='target' AND deleted_at IS NULL)=2 AND EXISTS (SELECT 1 FROM context_item WHERE kind='target' AND deleted_at IS NULL AND valid_from='2026-06-06' AND valid_to IS NULL AND json_extract(body,'$.metric')='protein' AND json_extract(body,'$.unit')='g' AND json_extract(body,'$.min')=110)"
+    }
+  ]
+}

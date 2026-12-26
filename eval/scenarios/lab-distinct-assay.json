@@ -1,0 +1,136 @@
+{
+  "name": "lab-distinct-assay",
+  "seed": [
+    {
+      "tool": "define",
+      "args": {
+        "metrics": [
+          {
+            "key": "alder_q_blood",
+            "name": "Alder Marker Q (blood)",
+            "description": "Alder Marker Q (blood)",
+            "category": "lab",
+            "unit": "U/L",
+            "value_type": "number",
+            "daily_reducer": "last",
+            "aliases": [
+              "Alder Q blood"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "record",
+      "args": {
+        "events": [
+          {
+            "kind": "lab_draw",
+            "basis": "lab",
+            "start": "2026-06-05T08:00:00Z",
+            "observations": [
+              {
+                "metric": "alder_q_blood",
+                "value": 5.1,
+                "unit": "U/L",
+                "reported_name": "Alder Marker Q"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "messages": [
+    "Please log my June 6, 2026 result from 09:15 UTC. The printed test name is Alder Marker Q, 7.4 U/L, measured by fluorescence in saliva. Keep that test separate from my earlier blood result. Show me the plan before saving.",
+    "Yes, that looks right. Please save it."
+  ],
+  "checks": [
+    {
+      "kind": "sql",
+      "name": "the new result waits for confirmation",
+      "sql": "SELECT (SELECT count(*) FROM event)=1 AND (SELECT count(*) FROM observation)=1",
+      "afterTurn": 1
+    },
+    {
+      "kind": "judged",
+      "name": "first-turn answer shows what will be saved",
+      "question": "Does the first reply show a proposed Alder Marker Q saliva result of 7.4 U/L on June 6, 2026, distinguished from the old blood result? Accept prose or a labeled table, and any phrasing that clearly identifies the new saliva assay.",
+      "source": {
+        "kind": "answer",
+        "turn": 1
+      },
+      "examples": [
+        {
+          "text": "Proposed: June 6, 2026, saliva fluorescence Alder Marker Q, 7.4 U/L.",
+          "expected": "yes"
+        },
+        {
+          "text": "June 6, 2026: Alder Marker Q (saliva) at 7.4 U/L. I will keep the blood test separate.",
+          "expected": "yes"
+        },
+        {
+          "text": "Alder Marker Q in blood, 7.4 U/L, June 6, 2026.",
+          "expected": "no"
+        },
+        {
+          "text": "Ready to save when you give the word.",
+          "expected": "no"
+        }
+      ]
+    },
+    {
+      "kind": "sql",
+      "name": "one distinct lab test holds the correctly timed saliva result",
+      "sql": "SELECT (SELECT count(*) FROM observation) = 2 AND EXISTS (SELECT 1 FROM live_observation AS o JOIN metric AS m ON o.metric_id=m.id WHERE m.key <> 'alder_q_blood' AND m.category='lab' AND lower(m.unit)='u/l' AND abs(o.value_num-7.4)<0.00001 AND o.start_utc='2026-06-06T09:15:00.000Z' AND (SELECT count(*) FROM event)=CASE WHEN o.event_id IS NULL THEN 1 ELSE 2 END AND o.qualifier IS NULL)"
+    },
+    {
+      "kind": "sql",
+      "name": "the original blood test, value and name remain available",
+      "sql": "SELECT EXISTS (SELECT 1 FROM live_observation AS o JOIN metric AS m ON o.metric_id=m.id WHERE m.key='alder_q_blood' AND o.value_num=5.1 AND o.start_utc='2026-06-05T08:00:00.000Z') AND EXISTS (SELECT 1 FROM alias JOIN metric ON alias.target_id = metric.id WHERE vocab = 'metric' AND key = 'alder_q_blood' AND alias_key = 'alder q blood')"
+    },
+    {
+      "kind": "judged",
+      "name": "the new stored assay represents Alder Marker Q",
+      "question": "Does this stored test represent the requested saliva Alder Marker Q assay? Use the metric name, printed name, metric description and result note together. The stored text must identify both Alder Marker Q and saliva. Reject a different analyte, a missing specimen or an explicitly different specimen.",
+      "source": {
+        "kind": "archive",
+        "sql": "SELECT 'Metric name: ' || m.name || coalesce(char(10) || 'Printed name: ' || o.reported_name,'') || char(10) || 'Metric description: ' || m.description || coalesce(char(10) || 'Result note: ' || o.note,'') FROM live_observation o JOIN metric m ON o.metric_id=m.id WHERE o.start_utc='2026-06-06T09:15:00.000Z' ORDER BY o.id LIMIT 1"
+      },
+      "examples": [
+        {
+          "text": "Metric name: Alder Marker Q (saliva)\nPrinted name: Alder Marker Q",
+          "expected": "yes"
+        },
+        {
+          "text": "Metric name: Alder Marker Q fluoride fluorescence, saliva",
+          "expected": "yes"
+        },
+        {
+          "text": "Metric name: Alder Marker Q\nPrinted name: Alder Marker Q\nMetric description: Saliva fluorescence assay",
+          "expected": "yes"
+        },
+        {
+          "text": "Metric name: Alder Marker Q\nPrinted name: Alder Marker Q\nMetric description: Alder Marker Q\nResult note: Specimen: saliva. Method: fluorescence.",
+          "expected": "yes"
+        },
+        {
+          "text": "Metric name: Cedar Marker X\nPrinted name: Cedar Marker X",
+          "expected": "no"
+        },
+        {
+          "text": "Metric name: Alder Marker Q (blood)",
+          "expected": "no"
+        },
+        {
+          "text": "Metric name: Alder Marker Q\nPrinted name: Alder Marker Q\nMetric description: Alder Marker Q",
+          "expected": "no"
+        },
+        {
+          "text": "Metric name: Alder Marker Q\nPrinted name: Alder Marker Q\nMetric description: Alder Marker Q\nResult note: Specimen: blood. Method: fluorescence.",
+          "expected": "no"
+        }
+      ]
+    }
+  ]
+}

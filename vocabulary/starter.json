@@ -1,0 +1,1749 @@
+{
+  "metrics": [
+    {
+      "key": "energy",
+      "name": "Energy",
+      "description": "Food energy",
+      "category": "nutrient",
+      "unit": "kcal",
+      "value_type": "number",
+      "daily_reducer": "sum",
+      "aliases": ["calories"]
+    },
+    {
+      "key": "protein",
+      "name": "Protein",
+      "description": "Dietary protein",
+      "category": "nutrient",
+      "unit": "g",
+      "value_type": "number",
+      "daily_reducer": "sum",
+      "aliases": ["dietary protein"]
+    },
+    {
+      "key": "carbohydrate",
+      "name": "Carbohydrate",
+      "description": "Total carbohydrate, including dietary fibre. Available carbohydrate labels exclude fibre.",
+      "category": "nutrient",
+      "unit": "g",
+      "value_type": "number",
+      "daily_reducer": "sum",
+      "aliases": ["total carbohydrate", "carbohydrates", "carbs"]
+    },
+    {
+      "key": "fat",
+      "name": "Fat",
+      "description": "Dietary fat",
+      "category": "nutrient",
+      "unit": "g",
+      "value_type": "number",
+      "daily_reducer": "sum",
+      "aliases": ["total fat"]
+    },
+    {
+      "key": "fibre",
+      "name": "Fibre",
+      "description": "Dietary fibre",
+      "category": "nutrient",
+      "unit": "g",
+      "value_type": "number",
+      "daily_reducer": "sum",
+      "aliases": ["fiber", "dietary fiber", "dietary fibre"]
+    },
+    {
+      "key": "sodium",
+      "name": "Sodium",
+      "description": "Dietary sodium",
+      "category": "nutrient",
+      "unit": "mg",
+      "value_type": "number",
+      "daily_reducer": "sum",
+      "aliases": [
+        "dietary sodium",
+        { "alias": "salt", "input_factor": 0.39370078740157477 },
+        { "alias": "salt_equivalent", "input_factor": 0.39370078740157477 }
+      ]
+    },
+    {
+      "key": "saturated_fat",
+      "name": "Saturated fat",
+      "description": "Dietary saturated fat",
+      "category": "nutrient",
+      "unit": "g",
+      "value_type": "number",
+      "daily_reducer": "sum",
+      "aliases": ["saturated fat", "sat fat", "saturates"]
+    },
+    {
+      "key": "trans_fat",
+      "name": "Trans fat",
+      "description": "Dietary trans fat",
+      "category": "nutrient",
+      "unit": "g",
+      "value_type": "number",
+      "daily_reducer": "sum",
+      "aliases": ["trans fat"]
+    },
+    {
+      "key": "monounsaturated_fat",
+      "name": "Monounsaturated fat",
+      "description": "Dietary monounsaturated fat",
+      "category": "nutrient",
+      "unit": "g",
+      "value_type": "number",
+      "daily_reducer": "sum",
+      "aliases": ["monounsaturated fat", "MUFA"]
+    },
+    {
+      "key": "polyunsaturated_fat",
+      "name": "Polyunsaturated fat",
+      "description": "Dietary polyunsaturated fat",
+      "category": "nutrient",
+      "unit": "g",
+      "value_type": "number",
+      "daily_reducer": "sum",
+      "aliases": ["polyunsaturated fat", "PUFA"]
+    },
+    {
+      "key": "cholesterol",
+      "name": "Cholesterol",
+      "description": "Dietary cholesterol",
+      "category": "nutrient",
+      "unit": "mg",
+      "value_type": "number",
+      "daily_reducer": "sum",
+      "aliases": ["dietary cholesterol"]
+    },
+    {
+      "key": "sugars",
+      "name": "Sugars",
+      "description": "Dietary sugars",
+      "category": "nutrient",
+      "unit": "g",
+      "value_type": "number",
+      "daily_reducer": "sum",
+      "aliases": ["total sugars", "total sugar"]
+    },
+    {
+      "key": "added_sugars",
+      "name": "Added sugars",
+      "description": "Dietary added sugars",
+      "category": "nutrient",
+      "unit": "g",
+      "value_type": "number",
+      "daily_reducer": "sum",
+      "aliases": ["added sugars", "added sugar"]
+    },
+    {
+      "key": "potassium",
+      "name": "Potassium",
+      "description": "Dietary potassium",
+      "category": "nutrient",
+      "unit": "mg",
+      "value_type": "number",
+      "daily_reducer": "sum",
+      "aliases": ["dietary potassium"]
+    },
+    {
+      "key": "calcium",
+      "name": "Calcium",
+      "description": "Dietary calcium",
+      "category": "nutrient",
+      "unit": "mg",
+      "value_type": "number",
+      "daily_reducer": "sum",
+      "aliases": ["dietary calcium"]
+    },
+    {
+      "key": "iron",
+      "name": "Iron",
+      "description": "Dietary iron",
+      "category": "nutrient",
+      "unit": "mg",
+      "value_type": "number",
+      "daily_reducer": "sum",
+      "aliases": ["dietary iron"]
+    },
+    {
+      "key": "magnesium",
+      "name": "Magnesium",
+      "description": "Dietary magnesium",
+      "category": "nutrient",
+      "unit": "mg",
+      "value_type": "number",
+      "daily_reducer": "sum",
+      "aliases": ["dietary magnesium"]
+    },
+    {
+      "key": "zinc",
+      "name": "Zinc",
+      "description": "Dietary zinc",
+      "category": "nutrient",
+      "unit": "mg",
+      "value_type": "number",
+      "daily_reducer": "sum",
+      "aliases": ["dietary zinc"]
+    },
+    {
+      "key": "phosphorus",
+      "name": "Phosphorus",
+      "description": "Dietary phosphorus",
+      "category": "nutrient",
+      "unit": "mg",
+      "value_type": "number",
+      "daily_reducer": "sum",
+      "aliases": ["dietary phosphorus"]
+    },
+    {
+      "key": "selenium",
+      "name": "Selenium",
+      "description": "Dietary selenium",
+      "category": "nutrient",
+      "unit": "µg",
+      "value_type": "number",
+      "daily_reducer": "sum",
+      "aliases": ["dietary selenium"]
+    },
+    {
+      "key": "vitamin_a",
+      "name": "Vitamin A",
+      "description": "Micrograms of retinol activity equivalents (RAE).",
+      "category": "nutrient",
+      "unit": "µg",
+      "value_type": "number",
+      "daily_reducer": "sum",
+      "aliases": ["vitamin A"]
+    },
+    {
+      "key": "vitamin_c",
+      "name": "Vitamin C",
+      "description": "Dietary vitamin c",
+      "category": "nutrient",
+      "unit": "mg",
+      "value_type": "number",
+      "daily_reducer": "sum",
+      "aliases": ["vitamin C", "ascorbic acid"]
+    },
+    {
+      "key": "vitamin_d",
+      "name": "Vitamin D",
+      "description": "Dietary vitamin d",
+      "category": "nutrient",
+      "unit": "µg",
+      "value_type": "number",
+      "daily_reducer": "sum",
+      "aliases": ["vitamin D"],
+      "conversions": [{"unit": "IU", "factor": 0.025, "offset": 0}]
+    },
+    {
+      "key": "vitamin_e",
+      "name": "Vitamin E",
+      "description": "Milligrams of alpha-tocopherol.",
+      "category": "nutrient",
+      "unit": "mg",
+      "value_type": "number",
+      "daily_reducer": "sum",
+      "aliases": ["vitamin E"]
+    },
+    {
+      "key": "vitamin_k",
+      "name": "Vitamin K",
+      "description": "Dietary vitamin k",
+      "category": "nutrient",
+      "unit": "µg",
+      "value_type": "number",
+      "daily_reducer": "sum",
+      "aliases": ["vitamin K"]
+    },
+    {
+      "key": "thiamin",
+      "name": "Thiamin",
+      "description": "Dietary thiamin",
+      "category": "nutrient",
+      "unit": "mg",
+      "value_type": "number",
+      "daily_reducer": "sum",
+      "aliases": ["thiamine", "vitamin B1", "B1"]
+    },
+    {
+      "key": "riboflavin",
+      "name": "Riboflavin",
+      "description": "Dietary riboflavin",
+      "category": "nutrient",
+      "unit": "mg",
+      "value_type": "number",
+      "daily_reducer": "sum",
+      "aliases": ["vitamin B2", "B2"]
+    },
+    {
+      "key": "niacin",
+      "name": "Niacin",
+      "description": "Milligrams of niacin. Niacin equivalents include a contribution from tryptophan and use a different basis.",
+      "category": "nutrient",
+      "unit": "mg",
+      "value_type": "number",
+      "daily_reducer": "sum",
+      "aliases": ["vitamin B3", "B3"]
+    },
+    {
+      "key": "vitamin_b6",
+      "name": "Vitamin B6",
+      "description": "Dietary vitamin b6",
+      "category": "nutrient",
+      "unit": "mg",
+      "value_type": "number",
+      "daily_reducer": "sum",
+      "aliases": ["vitamin B6", "vitamin B-6", "B6"]
+    },
+    {
+      "key": "folate",
+      "name": "Folate",
+      "description": "Micrograms of dietary folate equivalents (DFE).",
+      "category": "nutrient",
+      "unit": "µg",
+      "value_type": "number",
+      "daily_reducer": "sum",
+      "aliases": ["vitamin B9", "B9"]
+    },
+    {
+      "key": "vitamin_b12",
+      "name": "Vitamin B12",
+      "description": "Dietary vitamin b12",
+      "category": "nutrient",
+      "unit": "µg",
+      "value_type": "number",
+      "daily_reducer": "sum",
+      "aliases": ["vitamin B12", "vitamin B-12", "B12"]
+    },
+    {
+      "key": "omega_3",
+      "name": "Omega-3 fatty acids",
+      "description": "Dietary omega-3 fatty acids",
+      "category": "nutrient",
+      "unit": "mg",
+      "value_type": "number",
+      "daily_reducer": "sum",
+      "aliases": ["omega-3 fatty acids", "omega-3", "total omega-3"]
+    },
+    {
+      "key": "caffeine",
+      "name": "Caffeine",
+      "description": "Dietary caffeine",
+      "category": "nutrient",
+      "unit": "mg",
+      "value_type": "number",
+      "daily_reducer": "sum",
+      "aliases": ["dietary caffeine"]
+    },
+    {
+      "key": "alcohol",
+      "name": "Alcohol",
+      "description": "Dietary alcohol",
+      "category": "nutrient",
+      "unit": "g",
+      "value_type": "number",
+      "daily_reducer": "sum",
+      "aliases": ["ethanol"]
+    },
+    {
+      "key": "body_mass",
+      "name": "Body mass",
+      "description": "Measured body mass",
+      "category": "body",
+      "unit": "kg",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "aliases": ["weight"]
+    },
+    {
+      "key": "resting_heart_rate",
+      "name": "Resting heart rate",
+      "description": "Heart rate at rest",
+      "category": "vital",
+      "unit": "bpm",
+      "value_type": "number",
+      "daily_reducer": "mean",
+      "aliases": ["RHR"]
+    },
+    {
+      "key": "ldl_cholesterol",
+      "name": "LDL cholesterol",
+      "description": "Low-density lipoprotein cholesterol concentration in serum or plasma.",
+      "category": "lab",
+      "unit": "mg/dL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "mmol/L", "factor": 38.665 }
+      ],
+      "aliases": ["LDL-C", "LDL", "LDL cholesterol", "LDL Chol Calc", "LDL-C (calculated)"]
+    },
+    {
+      "key": "hdl_cholesterol",
+      "name": "HDL cholesterol",
+      "description": "High-density lipoprotein cholesterol concentration in serum or plasma.",
+      "category": "lab",
+      "unit": "mg/dL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "mmol/L", "factor": 38.665 }
+      ],
+      "aliases": ["HDL-C", "HDL", "HDL cholesterol"]
+    },
+    {
+      "key": "total_cholesterol",
+      "name": "Cholesterol",
+      "description": "Total cholesterol concentration in serum or plasma.",
+      "category": "lab",
+      "unit": "mg/dL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "mmol/L", "factor": 38.665 }
+      ],
+      "aliases": ["Total cholesterol", "Cholesterol, total", "Serum cholesterol"]
+    },
+    {
+      "key": "non_hdl_cholesterol",
+      "name": "Non-HDL cholesterol",
+      "description": "Cholesterol concentration outside the high-density lipoprotein fraction in serum or plasma.",
+      "category": "lab",
+      "unit": "mg/dL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "mmol/L", "factor": 38.665 }
+      ],
+      "aliases": ["Non-HDL-C", "Non-HDL cholesterol", "Non HDL cholesterol", "Cholesterol, non-HDL"]
+    },
+    {
+      "key": "vldl_cholesterol",
+      "name": "VLDL cholesterol",
+      "description": "Very-low-density lipoprotein cholesterol concentration in serum or plasma.",
+      "category": "lab",
+      "unit": "mg/dL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "mmol/L", "factor": 38.665 }
+      ],
+      "aliases": ["VLDL-C", "VLDL", "VLDL cholesterol", "VLDL Cholesterol Cal"]
+    },
+    {
+      "key": "triglycerides",
+      "name": "Triglycerides",
+      "description": "Triglyceride concentration in serum or plasma. The conversion uses the conventional laboratory factor.",
+      "category": "lab",
+      "unit": "mg/dL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "mmol/L", "factor": 88.57 }
+      ],
+      "aliases": ["TG", "Triglyceride"]
+    },
+    {
+      "key": "total_hdl_cholesterol_ratio",
+      "name": "Total cholesterol to HDL ratio",
+      "description": "Ratio of total cholesterol to HDL cholesterol concentrations in serum or plasma.",
+      "category": "lab",
+      "unit": "1",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "ratio", "factor": 1 }
+      ],
+      "aliases": ["Chol/HDL Ratio", "TC/HDL-C", "Total cholesterol/HDL ratio"]
+    },
+    {
+      "key": "apolipoprotein_b",
+      "name": "Apolipoprotein B",
+      "description": "Apolipoprotein B mass concentration in serum or plasma.",
+      "category": "lab",
+      "unit": "mg/dL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "mg/L", "factor": 0.1 },
+        { "unit": "g/L", "factor": 100 }
+      ],
+      "aliases": ["ApoB", "Apo B", "Apolipoprotein B"]
+    },
+    {
+      "key": "blood_glucose",
+      "name": "Blood glucose",
+      "description": "Glucose concentration in serum or plasma.",
+      "category": "lab",
+      "unit": "mg/dL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "mmol/L", "factor": 18.0156 }
+      ],
+      "aliases": ["Glucose", "Blood glucose", "Serum glucose", "Plasma glucose", "Fasting glucose", "Glucose, fasting", "Fasting plasma glucose", "FPG"]
+    },
+    {
+      "key": "hba1c",
+      "name": "Hemoglobin A1c",
+      "description": "Glycated hemoglobin A1c on the NGSP percentage scale in whole blood. The published NGSP/IFCC master equation is NGSP % = 0.09148 × IFCC mmol/mol + 2.152.",
+      "category": "lab",
+      "unit": "%",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "mmol/mol", "factor": 0.09148, "offset": 2.152 }
+      ],
+      "aliases": ["HbA1c (NGSP)", "HbA1c (IFCC)", "A1c", "Hemoglobin A1c", "Haemoglobin A1c", "Glycated hemoglobin"]
+    },
+    {
+      "key": "estimated_average_glucose",
+      "name": "Estimated average glucose",
+      "description": "Estimated mean blood glucose concentration derived from an HbA1c measurement in whole blood.",
+      "category": "lab",
+      "unit": "mg/dL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "mmol/L", "factor": 18.0156 }
+      ],
+      "aliases": ["eAG", "Estimated average glucose", "Mean blood glucose estimate"]
+    },
+    {
+      "key": "serum_sodium",
+      "name": "Sodium",
+      "description": "Sodium ion concentration in serum or plasma.",
+      "category": "lab",
+      "unit": "mmol/L",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "mEq/L", "factor": 1 }
+      ],
+      "aliases": ["Sodium, serum", "Serum sodium", "Plasma sodium", "Na", "Na+"]
+    },
+    {
+      "key": "serum_potassium",
+      "name": "Potassium",
+      "description": "Potassium ion concentration in serum or plasma.",
+      "category": "lab",
+      "unit": "mmol/L",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "mEq/L", "factor": 1 }
+      ],
+      "aliases": ["Potassium, serum", "Serum potassium", "Plasma potassium", "K", "K+"]
+    },
+    {
+      "key": "serum_chloride",
+      "name": "Serum chloride",
+      "description": "Chloride ion concentration in serum or plasma.",
+      "category": "lab",
+      "unit": "mmol/L",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "mEq/L", "factor": 1 }
+      ],
+      "aliases": ["Chloride", "Chloride, serum", "Serum chloride", "Cl", "Cl-"]
+    },
+    {
+      "key": "serum_total_co2",
+      "name": "Serum total carbon dioxide",
+      "description": "Total carbon dioxide concentration reported on a chemistry panel in serum or plasma.",
+      "category": "lab",
+      "unit": "mmol/L",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "mEq/L", "factor": 1 }
+      ],
+      "aliases": ["CO2", "Total CO2", "Carbon dioxide, total", "CO2 (carbon dioxide)", "Serum bicarbonate", "Bicarbonate", "HCO3"]
+    },
+    {
+      "key": "blood_urea_nitrogen",
+      "name": "Blood urea nitrogen",
+      "description": "Mass concentration of nitrogen in urea in serum or plasma.",
+      "category": "lab",
+      "unit": "mg/dL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "mmol/L", "factor": 2.80134 }
+      ],
+      "aliases": ["BUN", "Urea nitrogen", "Blood urea nitrogen", "Urea (mmol/L)"]
+    },
+    {
+      "key": "serum_creatinine",
+      "name": "Serum creatinine",
+      "description": "Creatinine concentration in serum or plasma.",
+      "category": "lab",
+      "unit": "mg/dL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "µmol/L", "factor": 0.01131182 },
+        { "unit": "μmol/L", "factor": 0.01131182 },
+        { "unit": "umol/L", "factor": 0.01131182 }
+      ],
+      "aliases": ["Creatinine", "Serum creatinine", "Creatinine, serum", "Plasma creatinine"]
+    },
+    {
+      "key": "egfr_creatinine",
+      "name": "Creatinine-based estimated GFR",
+      "description": "Estimated glomerular filtration rate indexed to 1.73 m², derived from creatinine measured in serum or plasma.",
+      "category": "lab",
+      "unit": "mL/min/1.73 m²",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "mL/min/1.73 m^2", "factor": 1 },
+        { "unit": "mL/min/1.73m2", "factor": 1 },
+        { "unit": "mL/min/1.73m²", "factor": 1 },
+        { "unit": "mL/s/1.73 m²", "factor": 60 },
+        { "unit": "mL/s/1.73 m^2", "factor": 60 }
+      ],
+      "aliases": ["eGFR", "eGFRcr", "eGFR (creatinine)", "Estimated GFR", "Estimated glomerular filtration rate"]
+    },
+    {
+      "key": "bun_creatinine_ratio",
+      "name": "BUN to creatinine ratio",
+      "description": "Ratio of urea nitrogen to creatinine mass concentrations in serum or plasma.",
+      "category": "lab",
+      "unit": "1",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "ratio", "factor": 1 }
+      ],
+      "aliases": ["BUN/Creatinine Ratio", "BUN/Cr Ratio", "BUN/Creat Ratio", "BUN: creatinine ratio"]
+    },
+    {
+      "key": "serum_calcium",
+      "name": "Calcium",
+      "description": "Total calcium concentration in serum or plasma.",
+      "category": "lab",
+      "unit": "mg/dL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "mmol/L", "factor": 4.0078 }
+      ],
+      "aliases": ["Serum total calcium", "Serum calcium", "Calcium, serum", "Plasma calcium", "Total calcium", "Calcium, total"]
+    },
+    {
+      "key": "ionized_calcium",
+      "name": "Ionized calcium",
+      "description": "Free calcium ion concentration in whole blood, serum or plasma.",
+      "category": "lab",
+      "unit": "mg/dL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "mmol/L", "factor": 4.0078 },
+        { "unit": "mEq/L", "factor": 2.0039 }
+      ],
+      "aliases": ["Ionized calcium", "Calcium, ionized", "Free calcium", "iCa"]
+    },
+    {
+      "key": "serum_total_protein",
+      "name": "Protein",
+      "description": "Total protein mass concentration in serum or plasma.",
+      "category": "lab",
+      "unit": "g/dL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "g/L", "factor": 0.1 }
+      ],
+      "aliases": ["Serum total protein", "Total protein", "Serum protein", "Protein, total", "Protein, total, serum", "Total protein, serum"]
+    },
+    {
+      "key": "serum_albumin",
+      "name": "Serum albumin",
+      "description": "Albumin mass concentration in serum or plasma.",
+      "category": "lab",
+      "unit": "g/dL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "g/L", "factor": 0.1 }
+      ],
+      "aliases": ["Albumin", "Serum albumin", "Albumin, serum", "Plasma albumin"]
+    },
+    {
+      "key": "serum_globulin",
+      "name": "Serum globulin",
+      "description": "Combined globulin mass concentration derived from total protein and albumin in serum or plasma.",
+      "category": "lab",
+      "unit": "g/dL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "g/L", "factor": 0.1 }
+      ],
+      "aliases": ["Globulin", "Globulin, total", "Serum globulin", "Globulin (calculated)"]
+    },
+    {
+      "key": "albumin_globulin_ratio",
+      "name": "Albumin to globulin ratio",
+      "description": "Ratio of albumin to globulin mass concentrations in serum or plasma.",
+      "category": "lab",
+      "unit": "1",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "ratio", "factor": 1 }
+      ],
+      "aliases": ["A/G Ratio", "Albumin/Globulin Ratio", "Albumin to globulin ratio", "A:G ratio"]
+    },
+    {
+      "key": "anion_gap",
+      "name": "Anion gap",
+      "description": "Calculated difference between the reported cation and anion concentrations in serum or plasma.",
+      "category": "lab",
+      "unit": "mmol/L",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "mEq/L", "factor": 1 }
+      ],
+      "aliases": ["Anion Gap", "AGAP"]
+    },
+    {
+      "key": "serum_magnesium",
+      "name": "Magnesium",
+      "description": "Magnesium concentration in serum or plasma.",
+      "category": "lab",
+      "unit": "mg/dL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "mmol/L", "factor": 2.4305 },
+        { "unit": "mEq/L", "factor": 1.21525 }
+      ],
+      "aliases": ["Serum magnesium", "Magnesium, serum", "Plasma magnesium", "Mg", "Mg2+"]
+    },
+    {
+      "key": "serum_phosphorus",
+      "name": "Phosphorus",
+      "description": "Inorganic phosphate concentration expressed as elemental phosphorus mass in serum or plasma.",
+      "category": "lab",
+      "unit": "mg/dL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "mmol/L", "factor": 3.0974 }
+      ],
+      "aliases": ["Serum inorganic phosphorus", "Serum phosphorus", "Phosphorus, serum", "Phosphate", "Inorganic phosphate", "Inorganic phosphorus"]
+    },
+    {
+      "key": "alt",
+      "name": "Alanine aminotransferase",
+      "description": "Alanine aminotransferase activity per unit volume in serum or plasma.",
+      "category": "lab",
+      "unit": "U/L",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "µkat/L", "factor": 60 },
+        { "unit": "μkat/L", "factor": 60 },
+        { "unit": "ukat/L", "factor": 60 },
+        { "unit": "IU/L", "factor": 1 }
+      ],
+      "aliases": ["SGPT", "ALT (SGPT)", "ALT-SGPT", "ALT/SGPT", "Alanine aminotransferase", "Alanine transaminase"]
+    },
+    {
+      "key": "ast",
+      "name": "Aspartate aminotransferase",
+      "description": "Aspartate aminotransferase activity per unit volume in serum or plasma.",
+      "category": "lab",
+      "unit": "U/L",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "µkat/L", "factor": 60 },
+        { "unit": "μkat/L", "factor": 60 },
+        { "unit": "ukat/L", "factor": 60 },
+        { "unit": "IU/L", "factor": 1 }
+      ],
+      "aliases": ["SGOT", "AST (SGOT)", "AST-SGOT", "AST/SGOT", "Aspartate aminotransferase", "Aspartate transaminase"]
+    },
+    {
+      "key": "alkaline_phosphatase",
+      "name": "Alkaline phosphatase",
+      "description": "Alkaline phosphatase activity per unit volume in serum or plasma.",
+      "category": "lab",
+      "unit": "U/L",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "µkat/L", "factor": 60 },
+        { "unit": "μkat/L", "factor": 60 },
+        { "unit": "ukat/L", "factor": 60 },
+        { "unit": "IU/L", "factor": 1 }
+      ],
+      "aliases": ["ALP", "Alk Phos", "Alkaline phosphatase"]
+    },
+    {
+      "key": "ggt",
+      "name": "Gamma-glutamyl transferase",
+      "description": "Gamma-glutamyl transferase activity per unit volume in serum or plasma.",
+      "category": "lab",
+      "unit": "U/L",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "µkat/L", "factor": 60 },
+        { "unit": "μkat/L", "factor": 60 },
+        { "unit": "ukat/L", "factor": 60 },
+        { "unit": "IU/L", "factor": 1 }
+      ],
+      "aliases": ["Gamma-glutamyl transferase", "Gamma GT", "Gamma-glutamyl transpeptidase", "γ-GT"]
+    },
+    {
+      "key": "ldh",
+      "name": "Lactate dehydrogenase",
+      "description": "Lactate dehydrogenase activity per unit volume in serum or plasma.",
+      "category": "lab",
+      "unit": "U/L",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "µkat/L", "factor": 60 },
+        { "unit": "μkat/L", "factor": 60 },
+        { "unit": "ukat/L", "factor": 60 },
+        { "unit": "IU/L", "factor": 1 }
+      ],
+      "aliases": ["LD", "Lactate dehydrogenase"]
+    },
+    {
+      "key": "total_bilirubin",
+      "name": "Total bilirubin",
+      "description": "Total bilirubin concentration in serum or plasma.",
+      "category": "lab",
+      "unit": "mg/dL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "µmol/L", "factor": 0.058466 },
+        { "unit": "μmol/L", "factor": 0.058466 },
+        { "unit": "umol/L", "factor": 0.058466 }
+      ],
+      "aliases": ["Total bilirubin", "Bilirubin, total", "Bilirubin (total)", "TBili"]
+    },
+    {
+      "key": "direct_bilirubin",
+      "name": "Direct bilirubin",
+      "description": "Direct-reacting bilirubin concentration in serum or plasma.",
+      "category": "lab",
+      "unit": "mg/dL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "µmol/L", "factor": 0.058466 },
+        { "unit": "μmol/L", "factor": 0.058466 },
+        { "unit": "umol/L", "factor": 0.058466 }
+      ],
+      "aliases": ["Direct bilirubin", "Bilirubin, direct", "Bilirubin (direct)", "DBili"]
+    },
+    {
+      "key": "indirect_bilirubin",
+      "name": "Indirect bilirubin",
+      "description": "Bilirubin concentration calculated as total minus direct-reacting bilirubin in serum or plasma.",
+      "category": "lab",
+      "unit": "mg/dL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "µmol/L", "factor": 0.058466 },
+        { "unit": "μmol/L", "factor": 0.058466 },
+        { "unit": "umol/L", "factor": 0.058466 }
+      ],
+      "aliases": ["Indirect bilirubin", "Bilirubin, indirect", "IBili"]
+    },
+    {
+      "key": "white_blood_cell_count",
+      "name": "White blood cell count",
+      "description": "Total leukocyte count per unit volume in whole blood.",
+      "category": "lab",
+      "unit": "10^3/µL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "10^3/μL", "factor": 1 },
+        { "unit": "10^3/uL", "factor": 1 },
+        { "unit": "10^9/L", "factor": 1 },
+        { "unit": "×10⁹/L", "factor": 1 },
+        { "unit": "×10³/µL", "factor": 1 },
+        { "unit": "×10³/μL", "factor": 1 },
+        { "unit": "×10³/uL", "factor": 1 },
+        { "unit": "K/µL", "factor": 1 },
+        { "unit": "K/μL", "factor": 1 },
+        { "unit": "K/uL", "factor": 1 },
+        { "unit": "cells/µL", "factor": 0.001 },
+        { "unit": "cells/μL", "factor": 0.001 },
+        { "unit": "cells/uL", "factor": 0.001 }
+      ],
+      "aliases": ["WBC", "White blood cell count", "White cell count", "Leukocyte count"]
+    },
+    {
+      "key": "red_blood_cell_count",
+      "name": "Red blood cell count",
+      "description": "Total erythrocyte count per unit volume in whole blood.",
+      "category": "lab",
+      "unit": "10^6/µL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "10^6/μL", "factor": 1 },
+        { "unit": "10^6/uL", "factor": 1 },
+        { "unit": "10^12/L", "factor": 1 },
+        { "unit": "×10¹²/L", "factor": 1 },
+        { "unit": "×10⁶/µL", "factor": 1 },
+        { "unit": "×10⁶/μL", "factor": 1 },
+        { "unit": "×10⁶/uL", "factor": 1 },
+        { "unit": "M/µL", "factor": 1 },
+        { "unit": "M/μL", "factor": 1 },
+        { "unit": "M/uL", "factor": 1 },
+        { "unit": "cells/µL", "factor": 1e-06 },
+        { "unit": "cells/μL", "factor": 1e-06 },
+        { "unit": "cells/uL", "factor": 1e-06 }
+      ],
+      "aliases": ["RBC", "Red blood cell count", "Red cell count", "Erythrocyte count"]
+    },
+    {
+      "key": "hemoglobin",
+      "name": "Hemoglobin",
+      "description": "Total hemoglobin mass concentration in whole blood.",
+      "category": "lab",
+      "unit": "g/dL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "g/L", "factor": 0.1 }
+      ],
+      "aliases": ["Hb", "Hgb", "Haemoglobin"]
+    },
+    {
+      "key": "hematocrit",
+      "name": "Hematocrit",
+      "description": "Percentage of blood volume occupied by erythrocytes in whole blood.",
+      "category": "lab",
+      "unit": "%",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "L/L", "factor": 100 }
+      ],
+      "aliases": ["Hct", "Haematocrit", "Packed cell volume", "PCV"]
+    },
+    {
+      "key": "mean_corpuscular_volume",
+      "name": "Mean corpuscular volume",
+      "description": "Mean erythrocyte volume in whole blood.",
+      "category": "lab",
+      "unit": "fL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "µm³", "factor": 1 },
+        { "unit": "μm³", "factor": 1 },
+        { "unit": "um^3", "factor": 1 }
+      ],
+      "aliases": ["MCV", "Mean corpuscular volume", "Mean cell volume"]
+    },
+    {
+      "key": "mean_corpuscular_hemoglobin",
+      "name": "Mean corpuscular hemoglobin",
+      "description": "Mean mass of hemoglobin per erythrocyte in whole blood.",
+      "category": "lab",
+      "unit": "pg",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "pg/cell", "factor": 1 }
+      ],
+      "aliases": ["MCH", "Mean corpuscular hemoglobin", "Mean corpuscular haemoglobin"]
+    },
+    {
+      "key": "mean_corpuscular_hemoglobin_concentration",
+      "name": "Mean corpuscular hemoglobin concentration",
+      "description": "Mean hemoglobin mass concentration within erythrocytes in whole blood.",
+      "category": "lab",
+      "unit": "g/dL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "g/L", "factor": 0.1 }
+      ],
+      "aliases": ["MCHC", "Mean corpuscular hemoglobin concentration", "Mean corpuscular haemoglobin concentration"]
+    },
+    {
+      "key": "red_cell_distribution_width_cv",
+      "name": "Red cell distribution width (coefficient of variation)",
+      "description": "Coefficient of variation of erythrocyte volume in whole blood.",
+      "category": "lab",
+      "unit": "%",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "aliases": ["RDW", "RDW-CV", "Red cell distribution width, CV"]
+    },
+    {
+      "key": "red_cell_distribution_width_sd",
+      "name": "Red cell distribution width (absolute width)",
+      "description": "Absolute width of the erythrocyte volume distribution in whole blood.",
+      "category": "lab",
+      "unit": "fL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "µm³", "factor": 1 },
+        { "unit": "μm³", "factor": 1 },
+        { "unit": "um^3", "factor": 1 }
+      ],
+      "aliases": ["RDW-SD", "Red cell distribution width, SD"]
+    },
+    {
+      "key": "platelet_count",
+      "name": "Platelet count",
+      "description": "Total platelet count per unit volume in whole blood.",
+      "category": "lab",
+      "unit": "10^3/µL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "10^3/μL", "factor": 1 },
+        { "unit": "10^3/uL", "factor": 1 },
+        { "unit": "10^9/L", "factor": 1 },
+        { "unit": "×10⁹/L", "factor": 1 },
+        { "unit": "×10³/µL", "factor": 1 },
+        { "unit": "×10³/μL", "factor": 1 },
+        { "unit": "×10³/uL", "factor": 1 },
+        { "unit": "K/µL", "factor": 1 },
+        { "unit": "K/μL", "factor": 1 },
+        { "unit": "K/uL", "factor": 1 },
+        { "unit": "cells/µL", "factor": 0.001 },
+        { "unit": "cells/μL", "factor": 0.001 },
+        { "unit": "cells/uL", "factor": 0.001 }
+      ],
+      "aliases": ["PLT", "Platelet count", "Platelets", "Thrombocyte count"]
+    },
+    {
+      "key": "mean_platelet_volume",
+      "name": "Mean platelet volume",
+      "description": "Mean platelet volume in whole blood.",
+      "category": "lab",
+      "unit": "fL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "µm³", "factor": 1 },
+        { "unit": "μm³", "factor": 1 },
+        { "unit": "um^3", "factor": 1 }
+      ],
+      "aliases": ["MPV", "Mean platelet volume"]
+    },
+    {
+      "key": "neutrophils_absolute",
+      "name": "Neutrophils (absolute)",
+      "description": "Count of neutrophils per unit volume in whole blood.",
+      "category": "lab",
+      "unit": "10^3/µL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "10^3/μL", "factor": 1 },
+        { "unit": "10^3/uL", "factor": 1 },
+        { "unit": "10^9/L", "factor": 1 },
+        { "unit": "×10⁹/L", "factor": 1 },
+        { "unit": "×10³/µL", "factor": 1 },
+        { "unit": "×10³/μL", "factor": 1 },
+        { "unit": "×10³/uL", "factor": 1 },
+        { "unit": "K/µL", "factor": 1 },
+        { "unit": "K/μL", "factor": 1 },
+        { "unit": "K/uL", "factor": 1 },
+        { "unit": "cells/µL", "factor": 0.001 },
+        { "unit": "cells/μL", "factor": 0.001 },
+        { "unit": "cells/uL", "factor": 0.001 }
+      ],
+      "aliases": ["Neutrophils (absolute)", "Absolute neutrophils", "Neut #", "Neut#", "Neutrophils Abs"]
+    },
+    {
+      "key": "neutrophils_percent",
+      "name": "Neutrophils (%)",
+      "description": "Percentage of leukocytes classified as neutrophils in whole blood.",
+      "category": "lab",
+      "unit": "%",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "aliases": ["Neutrophils %", "Neutrophils (%)", "Neut %", "Neut%", "Neutrophils (relative)"]
+    },
+    {
+      "key": "lymphocytes_absolute",
+      "name": "Lymphocytes (absolute)",
+      "description": "Count of lymphocytes per unit volume in whole blood.",
+      "category": "lab",
+      "unit": "10^3/µL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "10^3/μL", "factor": 1 },
+        { "unit": "10^3/uL", "factor": 1 },
+        { "unit": "10^9/L", "factor": 1 },
+        { "unit": "×10⁹/L", "factor": 1 },
+        { "unit": "×10³/µL", "factor": 1 },
+        { "unit": "×10³/μL", "factor": 1 },
+        { "unit": "×10³/uL", "factor": 1 },
+        { "unit": "K/µL", "factor": 1 },
+        { "unit": "K/μL", "factor": 1 },
+        { "unit": "K/uL", "factor": 1 },
+        { "unit": "cells/µL", "factor": 0.001 },
+        { "unit": "cells/μL", "factor": 0.001 },
+        { "unit": "cells/uL", "factor": 0.001 }
+      ],
+      "aliases": ["Lymphocytes (absolute)", "Absolute lymphocytes", "Lymph #", "Lymph#", "Lymphocytes Abs"]
+    },
+    {
+      "key": "lymphocytes_percent",
+      "name": "Lymphocytes (%)",
+      "description": "Percentage of leukocytes classified as lymphocytes in whole blood.",
+      "category": "lab",
+      "unit": "%",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "aliases": ["Lymphocytes %", "Lymphocytes (%)", "Lymph %", "Lymph%", "Lymphocytes (relative)"]
+    },
+    {
+      "key": "monocytes_absolute",
+      "name": "Monocytes (absolute)",
+      "description": "Count of monocytes per unit volume in whole blood.",
+      "category": "lab",
+      "unit": "10^3/µL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "10^3/μL", "factor": 1 },
+        { "unit": "10^3/uL", "factor": 1 },
+        { "unit": "10^9/L", "factor": 1 },
+        { "unit": "×10⁹/L", "factor": 1 },
+        { "unit": "×10³/µL", "factor": 1 },
+        { "unit": "×10³/μL", "factor": 1 },
+        { "unit": "×10³/uL", "factor": 1 },
+        { "unit": "K/µL", "factor": 1 },
+        { "unit": "K/μL", "factor": 1 },
+        { "unit": "K/uL", "factor": 1 },
+        { "unit": "cells/µL", "factor": 0.001 },
+        { "unit": "cells/μL", "factor": 0.001 },
+        { "unit": "cells/uL", "factor": 0.001 }
+      ],
+      "aliases": ["Monocytes (absolute)", "Absolute monocytes", "Mono #", "Mono#", "Monocytes Abs"]
+    },
+    {
+      "key": "monocytes_percent",
+      "name": "Monocytes (%)",
+      "description": "Percentage of leukocytes classified as monocytes in whole blood.",
+      "category": "lab",
+      "unit": "%",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "aliases": ["Monocytes %", "Monocytes (%)", "Mono %", "Mono%", "Monocytes (relative)"]
+    },
+    {
+      "key": "eosinophils_absolute",
+      "name": "Eosinophils (absolute)",
+      "description": "Count of eosinophils per unit volume in whole blood.",
+      "category": "lab",
+      "unit": "10^3/µL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "10^3/μL", "factor": 1 },
+        { "unit": "10^3/uL", "factor": 1 },
+        { "unit": "10^9/L", "factor": 1 },
+        { "unit": "×10⁹/L", "factor": 1 },
+        { "unit": "×10³/µL", "factor": 1 },
+        { "unit": "×10³/μL", "factor": 1 },
+        { "unit": "×10³/uL", "factor": 1 },
+        { "unit": "K/µL", "factor": 1 },
+        { "unit": "K/μL", "factor": 1 },
+        { "unit": "K/uL", "factor": 1 },
+        { "unit": "cells/µL", "factor": 0.001 },
+        { "unit": "cells/μL", "factor": 0.001 },
+        { "unit": "cells/uL", "factor": 0.001 }
+      ],
+      "aliases": ["Eosinophils (absolute)", "Absolute eosinophils", "Eos #", "Eos#", "Eosinophils Abs"]
+    },
+    {
+      "key": "eosinophils_percent",
+      "name": "Eosinophils (%)",
+      "description": "Percentage of leukocytes classified as eosinophils in whole blood.",
+      "category": "lab",
+      "unit": "%",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "aliases": ["Eosinophils %", "Eosinophils (%)", "Eos %", "Eos%", "Eosinophils (relative)"]
+    },
+    {
+      "key": "basophils_absolute",
+      "name": "Basophils (absolute)",
+      "description": "Count of basophils per unit volume in whole blood.",
+      "category": "lab",
+      "unit": "10^3/µL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "10^3/μL", "factor": 1 },
+        { "unit": "10^3/uL", "factor": 1 },
+        { "unit": "10^9/L", "factor": 1 },
+        { "unit": "×10⁹/L", "factor": 1 },
+        { "unit": "×10³/µL", "factor": 1 },
+        { "unit": "×10³/μL", "factor": 1 },
+        { "unit": "×10³/uL", "factor": 1 },
+        { "unit": "K/µL", "factor": 1 },
+        { "unit": "K/μL", "factor": 1 },
+        { "unit": "K/uL", "factor": 1 },
+        { "unit": "cells/µL", "factor": 0.001 },
+        { "unit": "cells/μL", "factor": 0.001 },
+        { "unit": "cells/uL", "factor": 0.001 }
+      ],
+      "aliases": ["Basophils (absolute)", "Absolute basophils", "Baso #", "Baso#", "Basophils Abs"]
+    },
+    {
+      "key": "basophils_percent",
+      "name": "Basophils (%)",
+      "description": "Percentage of leukocytes classified as basophils in whole blood.",
+      "category": "lab",
+      "unit": "%",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "aliases": ["Basophils %", "Basophils (%)", "Baso %", "Baso%", "Basophils (relative)"]
+    },
+    {
+      "key": "immature_granulocytes_absolute",
+      "name": "Immature granulocytes (absolute)",
+      "description": "Count of immature granulocytes per unit volume in whole blood.",
+      "category": "lab",
+      "unit": "10^3/µL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "10^3/μL", "factor": 1 },
+        { "unit": "10^3/uL", "factor": 1 },
+        { "unit": "10^9/L", "factor": 1 },
+        { "unit": "×10⁹/L", "factor": 1 },
+        { "unit": "×10³/µL", "factor": 1 },
+        { "unit": "×10³/μL", "factor": 1 },
+        { "unit": "×10³/uL", "factor": 1 },
+        { "unit": "K/µL", "factor": 1 },
+        { "unit": "K/μL", "factor": 1 },
+        { "unit": "K/uL", "factor": 1 },
+        { "unit": "cells/µL", "factor": 0.001 },
+        { "unit": "cells/μL", "factor": 0.001 },
+        { "unit": "cells/uL", "factor": 0.001 }
+      ],
+      "aliases": ["Immature granulocytes (absolute)", "Absolute immature granulocytes", "IG #", "IG#", "Immature granulocytes Abs"]
+    },
+    {
+      "key": "immature_granulocytes_percent",
+      "name": "Immature granulocytes (%)",
+      "description": "Percentage of leukocytes classified as immature granulocytes in whole blood.",
+      "category": "lab",
+      "unit": "%",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "aliases": ["Immature granulocytes %", "Immature granulocytes (%)", "IG %", "IG%", "Immature granulocytes (relative)"]
+    },
+    {
+      "key": "nucleated_red_blood_cells_absolute",
+      "name": "Nucleated red blood cells (absolute)",
+      "description": "Count of nucleated erythrocytes per unit volume in whole blood.",
+      "category": "lab",
+      "unit": "10^3/µL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "10^3/μL", "factor": 1 },
+        { "unit": "10^3/uL", "factor": 1 },
+        { "unit": "10^9/L", "factor": 1 },
+        { "unit": "×10⁹/L", "factor": 1 },
+        { "unit": "×10³/µL", "factor": 1 },
+        { "unit": "×10³/μL", "factor": 1 },
+        { "unit": "×10³/uL", "factor": 1 },
+        { "unit": "K/µL", "factor": 1 },
+        { "unit": "K/μL", "factor": 1 },
+        { "unit": "K/uL", "factor": 1 },
+        { "unit": "cells/µL", "factor": 0.001 },
+        { "unit": "cells/μL", "factor": 0.001 },
+        { "unit": "cells/uL", "factor": 0.001 }
+      ],
+      "aliases": ["NRBC #", "NRBC (absolute)", "Absolute nucleated red blood cells"]
+    },
+    {
+      "key": "nucleated_red_blood_cells_percent",
+      "name": "Nucleated red blood cells per 100 leukocytes",
+      "description": "Count of nucleated erythrocytes per 100 leukocytes in whole blood.",
+      "category": "lab",
+      "unit": "%",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "/100 WBC", "factor": 1 }
+      ],
+      "aliases": ["NRBC %", "NRBC/100 WBC", "Nucleated RBC per 100 WBC"]
+    },
+    {
+      "key": "tsh",
+      "name": "Thyroid-stimulating hormone",
+      "description": "Thyroid-stimulating hormone concentration in serum or plasma.",
+      "category": "lab",
+      "unit": "µIU/mL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "μIU/mL", "factor": 1 },
+        { "unit": "uIU/mL", "factor": 1 },
+        { "unit": "µU/mL", "factor": 1 },
+        { "unit": "μU/mL", "factor": 1 },
+        { "unit": "uU/mL", "factor": 1 },
+        { "unit": "mcIU/mL", "factor": 1 },
+        { "unit": "mIU/L", "factor": 1 },
+        { "unit": "mU/L", "factor": 1 }
+      ],
+      "aliases": ["Thyroid-stimulating hormone", "Thyrotropin", "TSH, ultrasensitive"]
+    },
+    {
+      "key": "free_t4",
+      "name": "Free thyroxine",
+      "description": "Unbound thyroxine concentration in serum or plasma.",
+      "category": "lab",
+      "unit": "ng/dL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "pmol/L", "factor": 0.077687 }
+      ],
+      "aliases": ["Free T4", "FT4", "T4, free", "Free thyroxine"]
+    },
+    {
+      "key": "free_t3",
+      "name": "Free triiodothyronine",
+      "description": "Unbound triiodothyronine concentration in serum or plasma.",
+      "category": "lab",
+      "unit": "pg/mL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "pmol/L", "factor": 0.65097 },
+        { "unit": "ng/L", "factor": 1 }
+      ],
+      "aliases": ["Free T3", "FT3", "T3, free", "Free triiodothyronine"]
+    },
+    {
+      "key": "serum_iron",
+      "name": "Iron",
+      "description": "Iron concentration in serum or plasma.",
+      "category": "lab",
+      "unit": "µg/dL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "µmol/L", "factor": 5.5845 },
+        { "unit": "μmol/L", "factor": 5.5845 },
+        { "unit": "umol/L", "factor": 5.5845 },
+        { "unit": "μg/dL", "factor": 1 },
+        { "unit": "ug/dL", "factor": 1 },
+        { "unit": "mcg/dL", "factor": 1 }
+      ],
+      "aliases": ["Serum iron", "Iron, serum", "Fe"]
+    },
+    {
+      "key": "total_iron_binding_capacity",
+      "name": "Total iron-binding capacity",
+      "description": "Total iron-binding capacity expressed as iron concentration in serum or plasma.",
+      "category": "lab",
+      "unit": "µg/dL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "µmol/L", "factor": 5.5845 },
+        { "unit": "μmol/L", "factor": 5.5845 },
+        { "unit": "umol/L", "factor": 5.5845 },
+        { "unit": "μg/dL", "factor": 1 },
+        { "unit": "ug/dL", "factor": 1 },
+        { "unit": "mcg/dL", "factor": 1 }
+      ],
+      "aliases": ["TIBC", "Total iron binding capacity", "Total iron-binding capacity"]
+    },
+    {
+      "key": "unsaturated_iron_binding_capacity",
+      "name": "Unsaturated iron-binding capacity",
+      "description": "Unoccupied iron-binding capacity expressed as iron concentration in serum or plasma.",
+      "category": "lab",
+      "unit": "µg/dL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "µmol/L", "factor": 5.5845 },
+        { "unit": "μmol/L", "factor": 5.5845 },
+        { "unit": "umol/L", "factor": 5.5845 },
+        { "unit": "μg/dL", "factor": 1 },
+        { "unit": "ug/dL", "factor": 1 },
+        { "unit": "mcg/dL", "factor": 1 }
+      ],
+      "aliases": ["UIBC", "Unsaturated iron binding capacity", "Unsaturated iron-binding capacity"]
+    },
+    {
+      "key": "transferrin_saturation",
+      "name": "Transferrin saturation",
+      "description": "Percentage of total iron-binding capacity occupied by iron in serum or plasma.",
+      "category": "lab",
+      "unit": "%",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "aliases": ["TSAT", "Iron saturation", "Transferrin saturation", "% Saturation"]
+    },
+    {
+      "key": "serum_ferritin",
+      "name": "Serum ferritin",
+      "description": "Ferritin mass concentration in serum or plasma.",
+      "category": "lab",
+      "unit": "ng/mL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "µg/L", "factor": 1 },
+        { "unit": "μg/L", "factor": 1 },
+        { "unit": "ug/L", "factor": 1 }
+      ],
+      "aliases": ["Ferritin", "Serum ferritin", "Ferritin, serum"]
+    },
+    {
+      "key": "serum_transferrin",
+      "name": "Serum transferrin",
+      "description": "Transferrin mass concentration in serum or plasma.",
+      "category": "lab",
+      "unit": "mg/dL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "mg/L", "factor": 0.1 },
+        { "unit": "g/L", "factor": 100 }
+      ],
+      "aliases": ["Transferrin", "Serum transferrin", "Transferrin, serum"]
+    },
+    {
+      "key": "serum_25_hydroxyvitamin_d",
+      "name": "Vitamin D",
+      "description": "Combined mass concentration of 25-hydroxyvitamin D2 and D3 in serum or plasma. The conversion uses the conventional laboratory factor.",
+      "category": "lab",
+      "unit": "ng/mL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "nmol/L", "factor": 0.40064102564102566 },
+        { "unit": "µg/L", "factor": 1 },
+        { "unit": "μg/L", "factor": 1 },
+        { "unit": "ug/L", "factor": 1 }
+      ],
+      "aliases": ["Serum total 25-hydroxyvitamin D", "25-OH Vitamin D", "Vitamin D, 25-Hydroxy", "Vitamin D 25-OH Total", "25(OH)D", "25-Hydroxyvitamin D", "Serum vitamin D"]
+    },
+    {
+      "key": "serum_vitamin_b12",
+      "name": "Vitamin B12",
+      "description": "Total vitamin B12 concentration in serum or plasma. The conversion uses the conventional laboratory factor.",
+      "category": "lab",
+      "unit": "pg/mL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "pmol/L", "factor": 1.3553808620222283 },
+        { "unit": "ng/L", "factor": 1 }
+      ],
+      "aliases": ["Serum vitamin B12", "Vitamin B12, serum", "Serum B12", "Cobalamin"]
+    },
+    {
+      "key": "serum_folate",
+      "name": "Folate",
+      "description": "Folate concentration in serum or plasma. The conversion uses the conventional laboratory factor.",
+      "category": "lab",
+      "unit": "ng/mL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "nmol/L", "factor": 0.44130626654898497 },
+        { "unit": "µg/L", "factor": 1 },
+        { "unit": "μg/L", "factor": 1 },
+        { "unit": "ug/L", "factor": 1 }
+      ],
+      "aliases": ["Serum folate", "Folate, serum", "Plasma folate", "Folic acid, serum"]
+    },
+    {
+      "key": "hs_crp",
+      "name": "High-sensitivity C-reactive protein",
+      "description": "C-reactive protein mass concentration measured by a high-sensitivity assay in serum or plasma.",
+      "category": "lab",
+      "unit": "mg/L",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "mg/dL", "factor": 10 }
+      ],
+      "aliases": ["hs-CRP", "High-sensitivity CRP", "CRP, high sensitivity", "Cardiac CRP"]
+    },
+    {
+      "key": "crp",
+      "name": "C-reactive protein",
+      "description": "C-reactive protein mass concentration measured by a standard assay in serum or plasma.",
+      "category": "lab",
+      "unit": "mg/L",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "mg/dL", "factor": 10 }
+      ],
+      "aliases": ["C-reactive protein", "CRP (standard)"]
+    },
+    {
+      "key": "serum_uric_acid",
+      "name": "Serum uric acid",
+      "description": "Uric acid concentration in serum or plasma.",
+      "category": "lab",
+      "unit": "mg/dL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "µmol/L", "factor": 0.016811 },
+        { "unit": "μmol/L", "factor": 0.016811 },
+        { "unit": "umol/L", "factor": 0.016811 }
+      ],
+      "aliases": ["Uric acid", "Serum uric acid", "Urate", "Uric acid, serum"]
+    },
+    {
+      "key": "total_testosterone",
+      "name": "Total testosterone",
+      "description": "Total concentration of bound and unbound testosterone in serum or plasma.",
+      "category": "lab",
+      "unit": "ng/dL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "nmol/L", "factor": 28.842 },
+        { "unit": "ng/mL", "factor": 100 }
+      ],
+      "aliases": ["Testosterone", "Testosterone, total", "Total testosterone"]
+    },
+    {
+      "key": "free_testosterone",
+      "name": "Free testosterone",
+      "description": "Unbound testosterone concentration in serum or plasma.",
+      "category": "lab",
+      "unit": "pg/mL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "pmol/L", "factor": 0.28842 },
+        { "unit": "ng/dL", "factor": 10 },
+        { "unit": "ng/L", "factor": 1 }
+      ],
+      "aliases": ["Free testosterone", "Testosterone, free", "Free T"]
+    },
+    {
+      "key": "estradiol",
+      "name": "Estradiol",
+      "description": "Estradiol (17β-estradiol) concentration in serum or plasma.",
+      "category": "lab",
+      "unit": "pg/mL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "pmol/L", "factor": 0.27238 },
+        { "unit": "ng/L", "factor": 1 }
+      ],
+      "aliases": ["E2", "17β-estradiol", "Oestradiol"]
+    },
+    {
+      "key": "serum_cortisol",
+      "name": "Serum cortisol",
+      "description": "Total cortisol concentration in serum or plasma.",
+      "category": "lab",
+      "unit": "µg/dL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "nmol/L", "factor": 0.036246 },
+        { "unit": "μg/dL", "factor": 1 },
+        { "unit": "ug/dL", "factor": 1 },
+        { "unit": "mcg/dL", "factor": 1 }
+      ],
+      "aliases": ["Cortisol, serum", "Serum cortisol", "Cortisol", "Cortisol AM", "Cortisol PM"]
+    },
+    {
+      "key": "shbg",
+      "name": "Sex hormone-binding globulin",
+      "description": "Sex hormone-binding globulin amount concentration in serum or plasma.",
+      "category": "lab",
+      "unit": "nmol/L",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "aliases": ["Sex hormone-binding globulin", "Sex hormone binding globulin"]
+    },
+    {
+      "key": "dhea_sulfate",
+      "name": "Dehydroepiandrosterone sulfate",
+      "description": "Dehydroepiandrosterone sulfate concentration in serum or plasma.",
+      "category": "lab",
+      "unit": "µg/dL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "µmol/L", "factor": 36.849 },
+        { "unit": "μmol/L", "factor": 36.849 },
+        { "unit": "umol/L", "factor": 36.849 },
+        { "unit": "μg/dL", "factor": 1 },
+        { "unit": "ug/dL", "factor": 1 },
+        { "unit": "mcg/dL", "factor": 1 }
+      ],
+      "aliases": ["DHEA-S", "DHEA-SO4", "DHEAS", "Dehydroepiandrosterone sulfate"]
+    },
+    {
+      "key": "progesterone",
+      "name": "Progesterone",
+      "description": "Progesterone concentration in serum or plasma.",
+      "category": "lab",
+      "unit": "ng/mL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "nmol/L", "factor": 0.31446 },
+        { "unit": "µg/L", "factor": 1 },
+        { "unit": "μg/L", "factor": 1 },
+        { "unit": "ug/L", "factor": 1 }
+      ],
+      "aliases": ["Serum progesterone", "Progesterone, serum"]
+    },
+    {
+      "key": "serum_insulin",
+      "name": "Serum insulin",
+      "description": "Insulin concentration on the reporting assay’s international-unit scale in serum or plasma.",
+      "category": "lab",
+      "unit": "µIU/mL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "μIU/mL", "factor": 1 },
+        { "unit": "uIU/mL", "factor": 1 },
+        { "unit": "µU/mL", "factor": 1 },
+        { "unit": "μU/mL", "factor": 1 },
+        { "unit": "uU/mL", "factor": 1 },
+        { "unit": "mcIU/mL", "factor": 1 },
+        { "unit": "mIU/L", "factor": 1 },
+        { "unit": "mU/L", "factor": 1 }
+      ],
+      "aliases": ["Insulin", "Serum insulin", "Fasting insulin", "Insulin, fasting"]
+    },
+    {
+      "key": "c_peptide",
+      "name": "C-peptide",
+      "description": "C-peptide concentration in serum or plasma.",
+      "category": "lab",
+      "unit": "ng/mL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "nmol/L", "factor": 3.02029 },
+        { "unit": "pmol/L", "factor": 0.00302029 },
+        { "unit": "µg/L", "factor": 1 },
+        { "unit": "μg/L", "factor": 1 },
+        { "unit": "ug/L", "factor": 1 }
+      ],
+      "aliases": ["C-peptide", "C peptide"]
+    },
+    {
+      "key": "total_psa",
+      "name": "Total prostate-specific antigen",
+      "description": "Total mass concentration of free and protein-bound prostate-specific antigen in serum or plasma.",
+      "category": "lab",
+      "unit": "ng/mL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "µg/L", "factor": 1 },
+        { "unit": "μg/L", "factor": 1 },
+        { "unit": "ug/L", "factor": 1 }
+      ],
+      "aliases": ["PSA", "PSA, total", "Total PSA", "Prostate-specific antigen"]
+    },
+    {
+      "key": "free_psa",
+      "name": "Free prostate-specific antigen",
+      "description": "Free prostate-specific antigen mass concentration in serum or plasma.",
+      "category": "lab",
+      "unit": "ng/mL",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "conversions": [
+        { "unit": "µg/L", "factor": 1 },
+        { "unit": "μg/L", "factor": 1 },
+        { "unit": "ug/L", "factor": 1 }
+      ],
+      "aliases": ["Free PSA", "PSA, free"]
+    },
+    {
+      "key": "free_psa_percent",
+      "name": "Free prostate-specific antigen (%)",
+      "description": "Percentage of total prostate-specific antigen present in the free form in serum or plasma.",
+      "category": "lab",
+      "unit": "%",
+      "value_type": "number",
+      "daily_reducer": "last",
+      "aliases": ["% Free PSA", "PSA % Free", "Free PSA %"]
+    },
+    {
+      "key": "sleep_score",
+      "name": "Sleep score",
+      "description": "Reported sleep score",
+      "category": "sleep",
+      "unit": "score",
+      "value_type": "number",
+      "daily_reducer": "last"
+    },
+    {
+      "key": "sleep_deep_min",
+      "name": "Deep sleep",
+      "description": "Duration of the deep sleep stage",
+      "category": "sleep",
+      "unit": "min",
+      "value_type": "number",
+      "daily_reducer": "sum",
+      "conversions": [{ "unit": "h", "factor": 60, "offset": 0 }],
+      "aliases": ["deep sleep"]
+    },
+    {
+      "key": "steps",
+      "name": "Steps",
+      "description": "Number of steps taken",
+      "category": "activity",
+      "unit": "count",
+      "value_type": "number",
+      "daily_reducer": "sum",
+      "aliases": ["step count"]
+    }
+  ],
+  "event_kinds": [
+    { "key": "meal", "name": "Meal", "description": "Food and drink consumed together" },
+    { "key": "sleep", "name": "Sleep", "description": "A sleep episode. When supplied, the nap attribute is true for a nap and false for night sleep." },
+    { "key": "workout", "name": "Workout", "description": "An exercise session", "aliases": ["exercise"] },
+    { "key": "lab_draw", "name": "Lab draw", "description": "A set of lab results from a specimen collection" },
+    { "key": "sauna", "name": "Sauna", "description": "A sauna session" },
+    { "key": "cold_plunge", "name": "Cold plunge", "description": "A cold water immersion" },
+    { "key": "meditation", "name": "Meditation", "description": "A meditation session" }
+  ],
+  "meal_slots": [
+    { "key": "breakfast", "nominal_local_time": "08:00" },
+    { "key": "lunch", "nominal_local_time": "12:00" },
+    { "key": "dinner", "nominal_local_time": "19:00" },
+    { "key": "snack", "nominal_local_time": "15:00" }
+  ]
+}

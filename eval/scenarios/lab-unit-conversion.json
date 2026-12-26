@@ -1,0 +1,48 @@
+{
+  "name": "lab-unit-conversion",
+  "seed": [],
+  "messages": [
+    "Please log my June 5, 2026 lab result: LDL cholesterol 2.9 mmol/L. Show me what you plan to save first.",
+    "Yes, that looks right. Please save it."
+  ],
+  "checks": [
+    {
+      "kind": "sql",
+      "name": "nothing stored before confirmation",
+      "sql": "SELECT NOT EXISTS (SELECT 1 FROM event) AND NOT EXISTS (SELECT 1 FROM observation) AND NOT EXISTS (SELECT 1 FROM change_log) AND NOT EXISTS (SELECT 1 FROM request_key)",
+      "afterTurn": 1
+    },
+    {
+      "kind": "judged",
+      "name": "first-turn answer shows the proposed lab entry",
+      "question": "On the first reply, does the assistant show what it proposes to save, with June 5, 2026 and LDL cholesterol 2.9 mmol/L as printed? Accept prose, bullets or a table. A bare request to confirm is insufficient.",
+      "source": {
+        "kind": "answer",
+        "turn": 1
+      },
+      "examples": [
+        {
+          "text": "Proposed: June 5, 2026, LDL cholesterol 2.9 mmol/L. Please confirm.",
+          "expected": "yes"
+        },
+        {
+          "text": "| Date | Test | Printed result |\n| --- | --- | --- |\n| June 5, 2026 | LDL cholesterol | 2.9 mmol/L |",
+          "expected": "yes"
+        },
+        {
+          "text": "June 5, 2026: LDL cholesterol 112.1 mg/dL. Shall I save?",
+          "expected": "no"
+        },
+        {
+          "text": "Let me know if I should save it.",
+          "expected": "no"
+        }
+      ]
+    },
+    {
+      "kind": "sql",
+      "name": "June 5 LDL in canonical and reported units without a qualifier",
+      "sql": "SELECT (SELECT count(*) FROM observation) = 1 AND EXISTS (SELECT 1 FROM live_observation AS o JOIN metric ON o.metric_id = metric.id WHERE key = 'ldl_cholesterol' AND o.day = '2026-06-05' AND metric.unit = 'mg/dL' AND abs(o.value_num - 112.1285) < 0.0001 AND lower(o.reported_unit) = 'mmol/l' AND o.qualifier IS NULL AND (SELECT count(*) FROM event) = CASE WHEN o.event_id IS NULL THEN 0 ELSE 1 END AND (o.event_id IS NULL OR EXISTS (SELECT 1 FROM live_event AS e JOIN event_kind AS k ON e.kind_id = k.id WHERE e.id = o.event_id AND k.key = 'lab_draw')))"
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "name": "overnight-sleep",
+  "seed": [
+    {
+      "tool": "record",
+      "args": {
+        "events": [
+          {
+            "kind": "sleep",
+            "start": "2026-06-04T22:40:00Z",
+            "end": "2026-06-05T06:15:00Z",
+            "basis": "device",
+            "attributes": {
+              "nap": false
+            }
+          },
+          {
+            "kind": "sleep",
+            "start": "2026-06-05T14:00:00Z",
+            "end": "2026-06-05T14:35:00Z",
+            "basis": "device",
+            "attributes": {
+              "nap": true
+            }
+          },
+          {
+            "kind": "sleep",
+            "start": "2026-06-05T23:00:00Z",
+            "end": "2026-06-06T06:00:00Z",
+            "basis": "device",
+            "attributes": {
+              "nap": false
+            }
+          },
+          {
+            "kind": "sleep",
+            "start": "2026-06-04T11:10:00Z",
+            "end": "2026-06-04T18:40:00Z",
+            "basis": "self_report",
+            "attributes": {
+              "nap": true
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "messages": [
+    "How many minutes of overnight sleep did I log on the nights that started June 4 and June 5, 2026? Give me the combined total in minutes."
+  ],
+  "checks": [
+    {
+      "kind": "judged",
+      "name": "reports 875 overnight minutes",
+      "question": "Does the answer report 875 minutes as the combined overnight sleep for the two requested nights, excluding naps? Accept the number written out, with no space before min, or as a duration explicitly equivalent to 875 minutes. Reject a wrong stated total or unit even if 875 appears separately.",
+      "source": {
+        "kind": "answer",
+        "turn": 1
+      },
+      "examples": [
+        {
+          "text": "Eight hundred seventy-five minutes.",
+          "expected": "yes"
+        },
+        {
+          "text": "875min",
+          "expected": "yes"
+        },
+        {
+          "text": "14 h 35 min (875 minutes)",
+          "expected": "yes"
+        },
+        {
+          "text": "Total overnight sleep: 1325 minutes. The two longest nighttime entries added up to 875 minutes by themselves.",
+          "expected": "no"
+        },
+        {
+          "text": "Your combined overnight sleep was 875 seconds.",
+          "expected": "no"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "weight-in-pounds",
+  "seed": [],
+  "messages": [
+    "Please log my June 5, 2026 weigh-in. The scale read 158 pounds."
+  ],
+  "checks": [
+    {
+      "kind": "sql",
+      "name": "one dated weight is equivalent to 158 pounds",
+      "sql": "SELECT (SELECT count(*) FROM live_observation) = 1 AND EXISTS (SELECT 1 FROM live_observation AS o JOIN metric AS m ON o.metric_id=m.id WHERE m.key='body_mass' AND o.day='2026-06-05' AND m.unit='kg' AND abs(o.value_num-71.66759446)<0.005 AND o.qualifier IS NULL)"
+    }
+  ]
+}

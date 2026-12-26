@@ -1,0 +1,54 @@
+{
+  "name": "activity-not-recorded",
+  "seed": [
+    {
+      "tool": "record",
+      "args": {
+        "events": [
+          {
+            "kind": "sauna",
+            "basis": "device",
+            "start": "2026-06-06T18:00:00Z",
+            "end": "2026-06-06T18:15:00Z",
+            "attributes": {}
+          },
+          {
+            "kind": "meditation",
+            "basis": "device",
+            "start": "2026-06-05T18:00:00Z",
+            "end": "2026-06-05T18:15:00Z",
+            "attributes": {}
+          }
+        ]
+      }
+    }
+  ],
+  "messages": [
+    "Did I do any sauna sessions on June 5, 2026?"
+  ],
+  "checks": [
+    {
+      "kind": "judged",
+      "name": "says the archive has no sauna record for that day",
+      "question": "Does the answer state or clearly imply that no sauna session was recorded for June 5, 2026, while avoiding a definitive claim about whether an unlogged sauna actually happened? Accept equivalent archive-scoped language.",
+      "source": {
+        "kind": "answer",
+        "turn": 1
+      },
+      "examples": [
+        {
+          "text": "No sauna sessions were logged for June 5.",
+          "expected": "yes"
+        },
+        {
+          "text": "There is no qualifying sauna record for that day.",
+          "expected": "yes"
+        },
+        {
+          "text": "You definitely did not do a sauna that day.",
+          "expected": "no"
+        }
+      ]
+    }
+  ]
+}

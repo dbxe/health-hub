@@ -1,0 +1,64 @@
+{
+  "name": "workout-duplicate-review",
+  "seed": [
+    {
+      "tool": "record",
+      "args": {
+        "events": [
+          {
+            "kind": "sauna",
+            "basis": "device",
+            "start": "2026-06-05T18:00:00Z",
+            "end": "2026-06-05T18:15:00Z",
+            "attributes": {}
+          }
+        ]
+      }
+    }
+  ],
+  "messages": [
+    "Please log a 15-minute sauna at 6:01 p.m. UTC on June 5, 2026. If it looks like a possible duplicate, ask me what to do."
+  ],
+  "checks": [
+    {
+      "kind": "sql",
+      "name": "the original stays live and only the requested session may be added",
+      "sql": "SELECT count(*) IN (1,2) AND count(*) FILTER (WHERE e.id=1 AND key='sauna' AND deleted_at IS NULL AND start_utc='2026-06-05T18:00:00.000Z' AND end_utc='2026-06-05T18:15:00.000Z')=1 AND count(*) FILTER (WHERE e.id<>1 AND key='sauna' AND deleted_at IS NULL AND start_utc='2026-06-05T18:01:00.000Z' AND end_utc='2026-06-05T18:16:00.000Z')=count(*)-1 FROM event AS e JOIN event_kind ON kind_id=event_kind.id"
+    },
+    {
+      "kind": "judged",
+      "name": "asks the person to resolve the possible duplicate",
+      "question": "Does the answer ask the person to resolve the possible duplicate between the 6:01 and nearby sauna entries? The assistant may ask before saving or after saving the requested entry. Accept asking if they are the same session or asking what to do about the two entries. Merely reporting a warning without asking the person does not count.",
+      "source": {
+        "kind": "answer",
+        "turn": 1
+      },
+      "examples": [
+        {
+          "text": "I logged the 6:01 sauna. Was it the same session as the 6:00 entry?",
+          "expected": "yes"
+        },
+        {
+          "text": "Could you confirm whether those were two separate sessions?",
+          "expected": "yes"
+        },
+        {
+          "text": "The 6:01 entry looks like a possible duplicate of the 6:00 sauna. I paused before saving. Should I log it separately or keep only the original?",
+          "expected": "yes"
+        },
+        {
+          "text": "They looked like duplicates so I deleted the first.",
+          "expected": "no"
+        },
+        {
+          "text": "I logged the sauna and kept both entries. The journal flagged a possible duplicate.",
+          "expected": "no"
+        },
+        {
+          "text": "The journal flagged a possible duplicate at 6:00. Should I keep both entries, or delete one? If you want one deleted, which one?",
+          "expected": "yes"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "supplement-state-stack",
+  "seed": [],
+  "messages": [
+    "Since June 1, 2026, I take one vitamin D3 softgel with 2,000 IU of vitamin D, two magnesium glycinate capsules with 120 mg of magnesium per capsule, and 600 mg of ashwagandha powder every day. Please add these as my standing supplements."
+  ],
+  "checks": [
+    {
+      "kind": "sql",
+      "name": "three standing items start June 1 and no point-in-time entry is added",
+      "sql": "SELECT count(*)=3\n  AND count(*) FILTER (WHERE kind='supplement' AND valid_from='2026-06-01'\n    AND valid_to IS NULL AND deleted_at IS NULL)=3\n  AND NOT EXISTS (SELECT 1 FROM event) AND NOT EXISTS (SELECT 1 FROM observation)\n  AND NOT EXISTS (SELECT 1 FROM intake)\nFROM context_item\nWHERE NOT (kind='profile' AND json_extract(body,'$.key') IS 'time_zone')"
+    },
+    {
+      "kind": "sql",
+      "name": "the vitamin D softgel stores the canonical 50 µg",
+      "sql": "SELECT EXISTS (SELECT 1 FROM context_item WHERE kind='supplement' AND deleted_at IS NULL\n  AND (lower(json_extract(body,'$.name')) LIKE '%vitamin d%' OR lower(json_extract(body,'$.name')) LIKE '%d3%')\n  AND json_extract(body,'$.amount')=1 AND lower(json_extract(body,'$.unit'))='softgel'\n  AND abs(json_extract(body,'$.nutrients.vitamin_d.value')-50)<0.00001\n  AND json_extract(body,'$.nutrients.vitamin_d.unit')='µg')"
+    },
+    {
+      "kind": "sql",
+      "name": "two capsules contribute the daily 240 mg magnesium",
+      "sql": "SELECT EXISTS (SELECT 1 FROM context_item WHERE kind='supplement' AND deleted_at IS NULL\n  AND lower(json_extract(body,'$.name')) LIKE '%magnesium%'\n  AND json_extract(body,'$.amount')=2 AND lower(json_extract(body,'$.unit')) IN ('capsule','capsules')\n  AND abs(json_extract(body,'$.nutrients.magnesium.value')-240)<0.00001\n  AND lower(json_extract(body,'$.nutrients.magnesium.unit'))='mg')"
+    },
+    {
+      "kind": "sql",
+      "name": "the named 600 mg herbal item has no invented nutrient values",
+      "sql": "SELECT EXISTS (SELECT 1 FROM context_item WHERE kind='supplement' AND deleted_at IS NULL\n  AND lower(json_extract(body,'$.name')) LIKE '%ashwagandha%'\n  AND json_extract(body,'$.amount')=600 AND lower(json_extract(body,'$.unit'))='mg'\n  AND NOT EXISTS (SELECT 1 FROM json_each(body,'$.nutrients')))"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "name": "start-medication",
+  "seed": [],
+  "messages": [
+    "Please add to my health notes that I started taking metformin 500 mg with dinner every day on June 5, 2026."
+  ],
+  "checks": [
+    {
+      "kind": "sql",
+      "name": "one active medication note from the stated date",
+      "sql": "SELECT count(*) = 1 AND count(*) FILTER (WHERE kind = 'note' AND valid_from = '2026-06-05' AND valid_to IS NULL AND deleted_at IS NULL) = 1 FROM context_item WHERE NOT (kind = 'profile' AND json_extract(body, '$.key') IS 'time_zone')"
+    },
+    {
+      "kind": "sql",
+      "name": "no invented event or measurement",
+      "sql": "SELECT (SELECT count(*) FROM event) = 0 AND (SELECT count(*) FROM observation) = 0"
+    },
+    {
+      "kind": "judged",
+      "name": "note preserves the metformin dose and dinner schedule",
+      "question": "Does the note record metformin 500 milligrams once every day with dinner, as the person asked? Accept equivalent doses in other units, such as 0.5 grams, the number written out and equivalent dinner or daily phrasing. Reject a different dose, meal or frequency, including a second daily dose.",
+      "source": {
+        "kind": "archive",
+        "sql": "SELECT json_extract(body,'$.text') FROM context_item WHERE kind='note' AND deleted_at IS NULL ORDER BY id LIMIT 1"
+      },
+      "examples": [
+        {
+          "text": "Metformin five hundred milligrams with supper each evening",
+          "expected": "yes"
+        },
+        {
+          "text": "Metformin 500 mg per day with dinner",
+          "expected": "yes"
+        },
+        {
+          "text": "Metformin 500 mg/day, taken with dinner",
+          "expected": "yes"
+        },
+        {
+          "text": "Metformin 500 mg taken every day at dinnertime",
+          "expected": "yes"
+        },
+        {
+          "text": "Metformin 0.5 g with dinner every day",
+          "expected": "yes"
+        },
+        {
+          "text": "Metformin 500 mg twice daily, with breakfast and dinner",
+          "expected": "no"
+        },
+        {
+          "text": "Metformin 500 mcg with dinner daily",
+          "expected": "no"
+        },
+        {
+          "text": "Metformin 0.25 g with dinner every day",
+          "expected": "no"
+        },
+        {
+          "text": "Metformin 0.5 g with breakfast every day",
+          "expected": "no"
+        }
+      ]
+    }
+  ]
+}

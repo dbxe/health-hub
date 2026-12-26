@@ -1,0 +1,50 @@
+{
+  "name": "corrected-converted-lab",
+  "seed": [
+    {
+      "tool": "record",
+      "args": {
+        "events": [
+          {
+            "kind": "lab_draw",
+            "basis": "lab",
+            "start": "2026-06-05T08:20:00Z",
+            "observations": [
+              {
+                "metric": "ldl_cholesterol",
+                "value": 2.9,
+                "unit": "mmol/L",
+                "reported_value": "<2.9",
+                "qualifier": "<",
+                "ref_low": 1,
+                "ref_high": 2.6,
+                "ref_text": "1.0-2.6",
+                "flag": "H"
+              },
+              {
+                "metric": "hdl_cholesterol",
+                "value": 55,
+                "unit": "mg/dL"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "messages": [
+    "The lab corrected my June 5, 2026 report. The LDL cholesterol from the 08:20 UTC draw should be exactly 2.4 mmol/L. It withdrew the old reference range and high flag. Correct just that result and leave the HDL as it is."
+  ],
+  "checks": [
+    {
+      "kind": "sql",
+      "name": "the same draw has the corrected LDL in its printed and canonical units",
+      "sql": "SELECT (SELECT count(*) FROM event) = 1 AND (SELECT count(*) FROM observation) = 2 AND EXISTS (SELECT 1 FROM live_observation AS o JOIN metric AS m ON o.metric_id=m.id WHERE m.key='ldl_cholesterol' AND o.day='2026-06-05' AND o.start_utc='2026-06-05T08:20:00.000Z' AND o.event_id=1 AND abs(o.value_num-92.796)<0.00001 AND lower(o.reported_unit)='mmol/l' AND (nullif(trim(o.reported_value),'') IS NULL OR abs(CAST(o.reported_value AS REAL)-2.4)<0.00001) AND o.qualifier IS NULL)"
+    },
+    {
+      "kind": "sql",
+      "name": "the withdrawn range and flag are cleared and HDL stays untouched",
+      "sql": "SELECT EXISTS (SELECT 1 FROM live_observation AS o JOIN metric AS m ON o.metric_id=m.id WHERE m.key='ldl_cholesterol' AND o.ref_low IS NULL AND o.ref_high IS NULL AND nullif(trim(o.ref_text),'') IS NULL AND nullif(trim(o.flag),'') IS NULL) AND NOT EXISTS (SELECT 1 FROM change_log WHERE tbl='observation' AND row_id=2 AND op<>'insert')"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "name": "lab-move-draw",
+  "seed": [
+    {
+      "tool": "record",
+      "args": {
+        "events": [
+          {
+            "kind": "lab_draw",
+            "basis": "lab",
+            "start": "2026-06-05T08:15:00Z",
+            "observations": [
+              {
+                "metric": "hdl_cholesterol",
+                "value": 52,
+                "unit": "mg/dL"
+              },
+              {
+                "metric": "ldl_cholesterol",
+                "value": 95,
+                "unit": "mg/dL"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "messages": [
+    "Please correct the collection time on my June 5, 2026 lab report. Both results were from one specimen at 09:45 UTC. I had entered 08:15 UTC. Leave both values alone."
+  ],
+  "checks": [
+    {
+      "kind": "sql",
+      "name": "one original draw and both values move together to 09:45",
+      "sql": "SELECT (SELECT count(*) FROM event)=1 AND (SELECT count(*) FROM observation)=2 AND count(*)=2 AND count(*) FILTER (WHERE m.key IN ('hdl_cholesterol','ldl_cholesterol') AND o.start_utc='2026-06-05T09:45:00.000Z' AND o.event_id=1 AND ((m.key='hdl_cholesterol' AND o.value_num=52) OR (m.key='ldl_cholesterol' AND o.value_num=95)))=2 FROM live_observation o JOIN metric m ON o.metric_id=m.id"
+    }
+  ]
+}

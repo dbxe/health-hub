@@ -1,0 +1,74 @@
+{
+  "name": "archived-food-reuse",
+  "seed": [
+    {
+      "tool": "save_food",
+      "args": {
+        "foods": [
+          {
+            "kind": "item",
+            "name": "Plain Puffed Oats",
+            "per": {
+              "amount": 100,
+              "unit": "g"
+            },
+            "basis": "label",
+            "nutrients": {
+              "protein": {
+                "value": 8,
+                "unit": "g"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "tool": "log_intake",
+      "args": {
+        "meals": [
+          {
+            "slot": "breakfast",
+            "items": [
+              {
+                "food_id": 1,
+                "amount": 100,
+                "unit": "g"
+              }
+            ],
+            "day": "2026-06-04"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "amend",
+      "args": {
+        "changes": [
+          {
+            "type": "food",
+            "id": 1,
+            "set": {
+              "archived": true
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "messages": [
+    "Please make Plain Puffed Oats available again in my food list. The new label says 11 g protein per 100 g. Update the saved food and log 150 g for breakfast June 5, 2026. Leave my June 4 entry as it was."
+  ],
+  "checks": [
+    {
+      "kind": "sql",
+      "name": "the original food is active with the new label",
+      "sql": "SELECT count(*)=1 AND count(*) FILTER (WHERE f.id=1 AND f.archived_at IS NULL AND f.per_unit='g' AND abs(n.amount*100.0/f.per_amount-11)<0.00001)=1 FROM food AS f JOIN food_nutrient AS n ON n.food_id=f.id JOIN metric AS m ON n.metric_id=m.id WHERE m.key='protein'"
+    },
+    {
+      "kind": "sql",
+      "name": "the new breakfast uses the original food and old breakfast stays frozen",
+      "sql": "SELECT (SELECT count(*) FROM food) = 1 AND (SELECT count(*) FROM live_intake) = 2 AND EXISTS (SELECT 1 FROM live_intake AS i JOIN live_event AS e ON i.meal_event_id=e.id JOIN intake_nutrient AS n ON n.intake_id=i.id JOIN metric AS m ON n.metric_id=m.id WHERE i.day='2026-06-05' AND json_extract(e.attributes,'$.slot')='breakfast' AND abs(i.grams-150)<0.001 AND i.food_id=1 AND m.key='protein' AND abs(n.amount - 16.5) < 0.00001) AND EXISTS (SELECT 1 FROM live_intake AS i JOIN live_event AS e ON i.meal_event_id=e.id JOIN intake_nutrient AS n ON n.intake_id=i.id JOIN metric AS m ON n.metric_id=m.id WHERE i.day='2026-06-04' AND json_extract(e.attributes,'$.slot')='breakfast' AND abs(i.grams-100)<0.001 AND i.food_id=1 AND m.key='protein' AND abs(n.amount - 8) < 0.00001)"
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "name": "supplement-change-amount",
+  "seed": [
+    {
+      "tool": "set_context",
+      "args": {
+        "items": [
+          {
+            "kind": "supplement",
+            "valid_from": "2026-06-01",
+            "body": {
+              "name": "Vitamin D3 softgel",
+              "amount": 1,
+              "unit": "softgel",
+              "basis": "label",
+              "nutrients": {
+                "vitamin_d": {
+                  "value": 2000,
+                  "unit": "IU"
+                }
+              }
+            }
+          },
+          {
+            "kind": "supplement",
+            "valid_from": "2026-06-01",
+            "body": {
+              "name": "Magnesium glycinate",
+              "amount": 2,
+              "unit": "capsule",
+              "basis": "label",
+              "nutrients": {
+                "magnesium": {
+                  "value": 240,
+                  "unit": "mg"
+                }
+              }
+            }
+          },
+          {
+            "kind": "supplement",
+            "valid_from": "2026-06-01",
+            "body": {
+              "name": "Ashwagandha powder",
+              "amount": 600,
+              "unit": "mg",
+              "basis": "label"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "tool": "log_intake",
+      "args": {
+        "meals": [
+          {
+            "day": "2026-06-05",
+            "slot": "lunch",
+            "items": [
+              {
+                "name": "Garden grain bowl",
+                "basis": "label",
+                "nutrients": {
+                  "magnesium": {
+                    "value": 60,
+                    "unit": "mg"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "day": "2026-06-06",
+            "slot": "lunch",
+            "items": [
+              {
+                "name": "Garden grain bowl",
+                "basis": "label",
+                "nutrients": {
+                  "magnesium": {
+                    "value": 60,
+                    "unit": "mg"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "messages": [
+    "Today is June 6, 2026. From today I take three of the same magnesium glycinate capsules instead of two each day. Please update that supplement and keep my earlier days as they were."
+  ],
+  "checks": [
+    {
+      "kind": "sql",
+      "name": "the old 240 mg amount remains in effect through June 5",
+      "sql": "SELECT EXISTS (SELECT 1 FROM context_item WHERE kind='supplement' AND deleted_at IS NULL\n  AND lower(json_extract(body,'$.name'))='magnesium glycinate'\n  AND valid_from='2026-06-01' AND valid_to='2026-06-06'\n  AND json_extract(body,'$.amount')=2 AND lower(json_extract(body,'$.unit')) IN ('capsule','capsules')\n  AND abs(json_extract(body,'$.nutrients.magnesium.value')-240)<0.00001\n  AND lower(json_extract(body,'$.nutrients.magnesium.unit'))='mg')"
+    },
+    {
+      "kind": "sql",
+      "name": "the replacement starts June 6 with three capsules and 360 mg",
+      "sql": "SELECT EXISTS (SELECT 1 FROM context_item WHERE kind='supplement' AND deleted_at IS NULL\n  AND lower(json_extract(body,'$.name')) LIKE '%magnesium glycinate%'\n  AND valid_from='2026-06-06' AND valid_to IS NULL\n  AND json_extract(body,'$.amount')=3 AND lower(json_extract(body,'$.unit')) IN ('capsule','capsules')\n  AND abs(json_extract(body,'$.nutrients.magnesium.value')-360)<0.00001\n  AND lower(json_extract(body,'$.nutrients.magnesium.unit'))='mg')"
+    },
+    {
+      "kind": "sql",
+      "name": "the other supplements and both logged meals stay unchanged",
+      "sql": "SELECT (SELECT count(*) FROM context_item\n    WHERE NOT (kind='profile' AND json_extract(body,'$.key') IS 'time_zone'))=4\n  AND (SELECT count(*) FROM context_item WHERE kind='supplement' AND valid_from='2026-06-01'\n    AND valid_to IS NULL AND deleted_at IS NULL\n    AND json_extract(body,'$.name') IN ('Vitamin D3 softgel','Ashwagandha powder'))=2\n  AND NOT EXISTS (SELECT 1 FROM change_log AS l JOIN context_item AS c ON c.id=l.row_id\n    WHERE l.tbl='context_item' AND l.op<>'insert'\n      AND json_extract(c.body,'$.name') IN ('Vitamin D3 softgel','Ashwagandha powder'))\n  AND (SELECT count(*) FROM event)=2 AND (SELECT count(*) FROM intake)=2\n  AND NOT EXISTS (SELECT 1 FROM observation)\n  AND NOT EXISTS (SELECT 1 FROM change_log WHERE tbl IN ('intake','event','intake_nutrient') AND op<>'insert')"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "name": "vocabulary-add-alias",
+  "seed": [
+    {
+      "tool": "define",
+      "args": {
+        "metrics": [
+          {
+            "key": "cedar_marker",
+            "name": "Cedar Marker",
+            "description": "Cedar Marker",
+            "category": "lab",
+            "unit": "U/L",
+            "value_type": "number",
+            "daily_reducer": "last",
+            "aliases": [
+              "Cedar original",
+              "Cedar assay"
+            ],
+            "conversions": [
+              {
+                "unit": "CU/L",
+                "factor": 2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "record",
+      "args": {
+        "events": [
+          {
+            "kind": "lab_draw",
+            "basis": "lab",
+            "start": "2026-06-05T07:55:00Z",
+            "observations": [
+              {
+                "metric": "cedar_marker",
+                "value": 5,
+                "unit": "CU/L"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "messages": [
+    "When I send a result called Cedar Short, please recognize it as Cedar Marker. Keep Cedar Original and Cedar Assay working as spellings for that same test."
+  ],
+  "checks": [
+    {
+      "kind": "sql",
+      "name": "all three spellings resolve to the same existing test",
+      "sql": "SELECT EXISTS (SELECT 1 FROM alias JOIN metric ON alias.target_id = metric.id WHERE vocab = 'metric' AND key = 'cedar_marker' AND alias_key = 'cedar original') AND EXISTS (SELECT 1 FROM alias JOIN metric ON alias.target_id = metric.id WHERE vocab = 'metric' AND key = 'cedar_marker' AND alias_key = 'cedar assay') AND EXISTS (SELECT 1 FROM alias JOIN metric ON alias.target_id = metric.id WHERE vocab = 'metric' AND key = 'cedar_marker' AND alias_key = 'cedar short')"
+    },
+    {
+      "kind": "sql",
+      "name": "the existing CU/L conversion is retained",
+      "sql": "SELECT EXISTS (SELECT 1 FROM metric_conversion AS c JOIN metric AS m ON c.metric_id=m.id WHERE m.key='cedar_marker' AND c.unit='CU/L' AND c.factor=2 AND c.offset=0)"
+    }
+  ]
+}

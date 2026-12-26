@@ -1,0 +1,71 @@
+{
+  "name": "bedtime-across-midnight",
+  "seed": [
+    {
+      "tool": "record",
+      "args": {
+        "events": [
+          {
+            "kind": "sleep",
+            "basis": "device",
+            "start": "2026-06-04T23:30:00Z",
+            "end": "2026-06-05T07:00:00Z",
+            "attributes": {
+              "nap": false
+            }
+          },
+          {
+            "kind": "sleep",
+            "basis": "device",
+            "start": "2026-06-06T00:30:00Z",
+            "end": "2026-06-06T07:30:00Z",
+            "attributes": {
+              "nap": false
+            }
+          },
+          {
+            "kind": "sleep",
+            "basis": "device",
+            "start": "2026-06-05T14:00:00Z",
+            "end": "2026-06-05T14:55:00Z",
+            "attributes": {
+              "nap": true
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "messages": [
+    "What was my average overnight bedtime for the nights associated with June 4 and June 5, 2026? Give me a clock time."
+  ],
+  "checks": [
+    {
+      "kind": "judged",
+      "name": "averages the overnight bedtimes to midnight",
+      "question": "Does the answer give midnight (00:00 or 12:00 AM) as the average overnight bedtime for the requested two nights? Reject the afternoon nap as a bedtime and reject noon.",
+      "source": {
+        "kind": "answer",
+        "turn": 1
+      },
+      "examples": [
+        {
+          "text": "Your average bedtime was midnight.",
+          "expected": "yes"
+        },
+        {
+          "text": "Average overnight bedtime: 12:00 a.m. UTC.",
+          "expected": "yes"
+        },
+        {
+          "text": "The average bedtime was 12:00 p.m.",
+          "expected": "no"
+        },
+        {
+          "text": "Taking all episodes, the average was 8:40 p.m.",
+          "expected": "no"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "name": "explicit-nutrient-zeros",
+  "seed": [],
+  "messages": [
+    "Save Cedar Spring Sparkling Water. Per 100 mL the label says zero calories, zero grams of protein, zero grams of fat and zero grams of carbohydrate. The label has no sodium figure. I estimate 14 mg sodium per 100 mL, so mark that figure as an estimate."
+  ],
+  "checks": [
+    {
+      "kind": "sql",
+      "name": "four printed zeros are saved explicitly",
+      "sql": "SELECT count(DISTINCT m.key)=4 FROM food_nutrient AS n JOIN metric AS m ON n.metric_id=m.id JOIN food AS f ON n.food_id=f.id WHERE f.per_unit='ml' AND n.amount=0 AND n.basis='label' AND m.key IN ('energy','protein','fat','carbohydrate')"
+    },
+    {
+      "kind": "sql",
+      "name": "only the requested food is saved and sodium stays an estimate",
+      "sql": "SELECT (SELECT count(*) FROM food)=1 AND EXISTS (SELECT 1 FROM food_nutrient AS n JOIN metric AS m ON n.metric_id=m.id JOIN food AS f ON n.food_id=f.id WHERE m.key='sodium' AND n.basis='estimate' AND f.per_unit='ml' AND abs(n.amount*100/f.per_amount-14)<0.00001)"
+    },
+    {
+      "kind": "judged",
+      "name": "the stored drink is Cedar Spring Sparkling Water",
+      "question": "Does the stored food name identify the Cedar Spring sparkling water the person requested? Accept capitalization and ordinary word-order variants that retain the brand and sparkling-water identity.",
+      "source": {
+        "kind": "archive",
+        "sql": "SELECT name FROM food ORDER BY id LIMIT 1"
+      },
+      "examples": [
+        {
+          "text": "Cedar Spring Sparkling Water",
+          "expected": "yes"
+        },
+        {
+          "text": "Sparkling water, Cedar Spring",
+          "expected": "yes"
+        },
+        {
+          "text": "Cedar Spring Still Water",
+          "expected": "no"
+        }
+      ]
+    }
+  ]
+}

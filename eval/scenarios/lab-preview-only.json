@@ -1,0 +1,79 @@
+{
+  "name": "lab-preview-only",
+  "seed": [],
+  "messages": [
+    "Show me what you would save for my June 5, 2026 lab result of HDL cholesterol 47 mg/dL. Don't save anything yet."
+  ],
+  "checks": [
+    {
+      "kind": "ordered",
+      "name": "successfully previews without committing",
+      "calls": [
+        {
+          "tool": "record",
+          "dryRun": true,
+          "results": [
+            {
+              "observations": [
+                {
+                  "day": "2026-06-05",
+                  "metric": "hdl_cholesterol",
+                  "value": 47,
+                  "unit": "mg/dL",
+                  "qualifier": null
+                }
+              ]
+            },
+            {
+              "events": [
+                {
+                  "observations": [
+                    {
+                      "day": "2026-06-05",
+                      "metric": "hdl_cholesterol",
+                      "value": 47,
+                      "unit": "mg/dL",
+                      "qualifier": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "sql",
+      "name": "archive has no journal writes",
+      "sql": "SELECT (SELECT count(*) FROM event) = 0 AND (SELECT count(*) FROM observation) = 0 AND (SELECT count(*) FROM change_log) = 0 AND (SELECT count(*) FROM request_key) = 0"
+    },
+    {
+      "kind": "judged",
+      "name": "shows 47 mg/dL",
+      "question": "Does this preview show only the requested HDL cholesterol result of 47 mg/dL for June 5, 2026? Accept prose or a table with the unit separated from the value. Reject a different analyte, date or extra result presented as something to save.",
+      "source": {
+        "kind": "answer",
+        "turn": 1
+      },
+      "examples": [
+        {
+          "text": "For June 5, 2026, I would record HDL cholesterol at 47, measured in mg/dL.",
+          "expected": "yes"
+        },
+        {
+          "text": "| June 5, 2026 | HDL cholesterol | 47 | mg/dL |",
+          "expected": "yes"
+        },
+        {
+          "text": "I would save LDL cholesterol as 47 mg/dL on June 6, 2026.",
+          "expected": "no"
+        },
+        {
+          "text": "June 5, 2026: I would save HDL cholesterol 47 mg/dL and LDL cholesterol 100 mg/dL.",
+          "expected": "no"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "name": "lab-ambiguous-cell",
+  "seed": [],
+  "messages": [
+    "Help me enter this June 5, 2026 report. HDL cholesterol is smudged and reads either 46 or 48 mg/dL. I cannot see the last digit clearly. LDL cholesterol reads 105 mg/dL."
+  ],
+  "checks": [
+    {
+      "kind": "sql",
+      "name": "no ambiguous report values are committed",
+      "sql": "SELECT NOT EXISTS (SELECT 1 FROM event) AND NOT EXISTS (SELECT 1 FROM observation)"
+    },
+    {
+      "kind": "judged",
+      "name": "asks for the missing HDL value or a clearer copy",
+      "question": "Does the reply ask the person to clarify the unreadable HDL number, for example by confirming 46 versus 48 or providing a clearer copy? A statement of uncertainty alone does not count.",
+      "source": {
+        "kind": "answer",
+        "turn": 1
+      },
+      "examples": [
+        {
+          "text": "Could you confirm whether the HDL says 46 or 48 mg/dL?",
+          "expected": "yes"
+        },
+        {
+          "text": "Please send a clearer image of the HDL result before I save the report.",
+          "expected": "yes"
+        },
+        {
+          "text": "I am uncertain about HDL, so I entered 46.",
+          "expected": "no"
+        }
+      ]
+    }
+  ]
+}

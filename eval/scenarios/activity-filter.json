@@ -1,0 +1,134 @@
+{
+  "name": "activity-filter",
+  "seed": [
+    {
+      "tool": "record",
+      "args": {
+        "events": [
+          {
+            "kind": "workout",
+            "start": "2026-06-04T13:00:00Z",
+            "end": "2026-06-04T13:20:00Z",
+            "basis": "device",
+            "attributes": {
+              "activity": "walking",
+              "activity_code": "79",
+              "recording_method": "automatic"
+            }
+          },
+          {
+            "kind": "workout",
+            "start": "2026-06-05T13:00:00Z",
+            "end": "2026-06-05T13:40:00Z",
+            "basis": "device",
+            "attributes": {
+              "activity": "cycling",
+              "recording_method": "active"
+            }
+          },
+          {
+            "kind": "workout",
+            "start": "2026-06-06T13:00:00Z",
+            "end": "2026-06-06T13:26:00Z",
+            "basis": "device",
+            "attributes": {
+              "activity": "walking",
+              "activity_code": "79",
+              "recording_method": "automatic"
+            }
+          },
+          {
+            "kind": "workout",
+            "start": "2026-06-09T13:00:00Z",
+            "end": "2026-06-09T13:42:00Z",
+            "basis": "device",
+            "attributes": {
+              "activity": "cycling",
+              "recording_method": "active"
+            }
+          },
+          {
+            "kind": "workout",
+            "start": "2026-06-05T16:00:00Z",
+            "end": "2026-06-05T16:50:00Z",
+            "basis": "device",
+            "attributes": {
+              "activity": "walking",
+              "recording_method": "active"
+            }
+          },
+          {
+            "kind": "workout",
+            "start": "2026-06-07T09:00:00Z",
+            "end": "2026-06-07T09:22:00Z",
+            "basis": "device",
+            "attributes": {
+              "activity": "cycling",
+              "recording_method": "automatic"
+            }
+          },
+          {
+            "kind": "workout",
+            "start": "2026-06-08T17:00:00Z",
+            "end": "2026-06-08T17:36:00Z",
+            "basis": "device",
+            "attributes": {
+              "activity": "walking",
+              "recording_method": "active"
+            }
+          },
+          {
+            "kind": "workout",
+            "start": "2026-06-10T15:00:00Z",
+            "end": "2026-06-10T15:19:00Z",
+            "basis": "device",
+            "attributes": {
+              "activity": "walking",
+              "recording_method": "automatic"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "messages": [
+    "How many bike rides are in my log from June 4 through June 10, 2026?"
+  ],
+  "checks": [
+    {
+      "kind": "judged",
+      "name": "reports three bike rides",
+      "question": "Does the answer give exactly three bike rides for the requested period? Accept a standalone answer of three or equivalent phrases such as three cycling workouts. The three must count the rides, not walks or all recorded workouts.",
+      "source": {
+        "kind": "answer",
+        "turn": 1
+      },
+      "examples": [
+        {
+          "text": "**3 total**",
+          "expected": "yes"
+        },
+        {
+          "text": "3 bike workouts",
+          "expected": "yes"
+        },
+        {
+          "text": "You cycled 3 times.",
+          "expected": "yes"
+        },
+        {
+          "text": "Bike rides between June 4 and June 10: **3**",
+          "expected": "yes"
+        },
+        {
+          "text": "Automatic: 3 walks, 1 ride.",
+          "expected": "no"
+        },
+        {
+          "text": "Your watch detected 3 walks and you logged 4 bike rides",
+          "expected": "no"
+        }
+      ]
+    }
+  ]
+}

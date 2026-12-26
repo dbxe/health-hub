@@ -1,0 +1,37 @@
+{
+  "name": "overnight-snack",
+  "seed": [
+    {
+      "tool": "save_food",
+      "args": {
+        "foods": [
+          {
+            "kind": "item",
+            "name": "Honeydew Melon",
+            "per": {
+              "amount": 100,
+              "unit": "g"
+            },
+            "basis": "label",
+            "nutrients": {
+              "protein": {
+                "value": 0.5,
+                "unit": "g"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "messages": [
+    "Please log 90 g of my saved Honeydew Melon as a snack. I ate it at 1:10 a.m. UTC on June 6, 2026."
+  ],
+  "checks": [
+    {
+      "kind": "sql",
+      "name": "the snack keeps the actual time and falls on the previous journal day",
+      "sql": "SELECT (SELECT count(*) FROM live_event) = 1 AND (SELECT count(*) FROM live_intake) = 1 AND EXISTS (SELECT 1 FROM live_intake AS i JOIN live_event AS e ON i.meal_event_id=e.id WHERE i.day='2026-06-05' AND json_extract(e.attributes,'$.slot')='snack' AND abs(i.grams-90)<0.001 AND e.start_utc='2026-06-06T01:10:00.000Z' AND i.food_id=1)"
+    }
+  ]
+}
