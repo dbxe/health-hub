@@ -50,6 +50,7 @@ Health-hub is a health journal for one person, kept on one machine. It has no in
 - If a person edits a night's times, its stage minutes still come from the interval the watch reported.
 - A day's step and energy totals cover the phone's midnight-to-midnight day, cannot be split at a different day start, and today's total can still grow.
 - Heart rate variability and respiratory readings are kept as sent, on the day of their own timestamp; no night average is computed, and a day with several readings answers with the last one unless another reducer is asked for.
+- A journal upgraded from a version that computed night averages can keep one beside the plain readings when its night's deliveries contradict each other, when someone edited the average or later restores a deleted night, or when the spool was moved away (the readings it replaced then stay missing too); the assistant can delete a leftover one, and later imports do not bring it back. If the spool still holds a night but not its readings, the next import removes that night's average and puts nothing in its place.
 
 ## Why it is this way
 
