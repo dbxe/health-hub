@@ -18,11 +18,9 @@ type Count = Record<Outcome, number> & { record_type: Type; day: string | null }
 type Note = { record_type: Type | null; source_key: string | null; day: string | null; reason: string };
 type Result = { count: Outcome; type: Type; day: string | null; note?: Note };
 type ItemResults = { results: Result[]; refused?: Note; conflicts?: Note[] };
-export type RepresentedStandalones = ReadonlyMap<string, ReadonlyMap<string, readonly string[]>>;
 type IngestOptions = {
   dry_run?: boolean;
   vocabulary?: z.input<typeof vocabularySchema>;
-  representedStandalones?: RepresentedStandalones;
 };
 
 const batchSize = 1000;
@@ -54,7 +52,6 @@ function enforceTime(start: string, end?: string, zone?: string, precision?: str
 function importedParent<ChildInput extends { source_key?: string }>(
   writer: Writer, key: string, input: unknown, kindId: number | undefined, fields: () => Row, childType: 'observation' | 'intake',
   children: ChildInput[], storeChild: (child: ChildInput, event: Row, old?: Row) => void,
-  represented?: ReadonlyMap<string, readonly string[]>,
 ): ItemResults {
   const before = writer.existing('event', key);
   if (before && kindId !== undefined && before.kind_id !== kindId) {
@@ -98,15 +95,6 @@ function importedParent<ChildInput extends { source_key?: string }>(
   const results: Result[] = [{ count: outcome, type: 'event', day, note: parentNote }];
   const conflicts: Note[] = [];
   let deletionId: string | undefined;
-  const omit = (type: 'observation' | 'intake', row: Row, key: string, day: string | null, reason: string) => {
-    if (row.updated_by !== writer.actor.id) {
-      conflicts.push({ record_type: type, source_key: key, day, reason });
-      return;
-    }
-    writer.store(type, { deleted_at: writer.at, deletion_id: deletionId ??= randomUUID(),
-      import_run_id: writer.actor.runId ?? null }, row, 'delete');
-    results.push({ count: 'removed', type, day });
-  };
 
   for (const { child, key: childKey, old } of planned) {
     const count = disposition(old, child, writer.actor.id);
@@ -115,21 +103,20 @@ function importedParent<ChildInput extends { source_key?: string }>(
       record_type: childType, source_key: childKey, day, reason: `The child ${childType} was edited locally`,
     } : undefined;
     results.push({ count, type: childType, day, note });
-    if (writes(count) || (count === 'unchanged' && old?.updated_by === writer.actor.id)) {
-      for (const key of represented?.get(childKey) ?? []) {
-        const row = writer.existing('observation', key);
-        if (row && row.event_id === null && row.deleted_at === null) {
-          omit('observation', row, key, dayOf(row), 'The source omitted a locally edited standalone observation');
-        }
-      }
-    }
   }
 
   const omissions = writer.db.rows(childType, { [parentColumn]: id, source_id: writer.actor.id, deleted_at: null });
   for (const child of omissions) {
     const key = child.source_key;
     if (typeof key !== 'string' || incomingKeys.has(key)) continue;
-    omit(childType, child, key, day, `The source omitted a locally edited child ${childType}`);
+    if (child.updated_by !== writer.actor.id) {
+      conflicts.push({ record_type: childType, source_key: key, day,
+        reason: `The source omitted a locally edited child ${childType}` });
+      continue;
+    }
+    writer.store(childType, { deleted_at: writer.at, deletion_id: deletionId ??= randomUUID(),
+      import_run_id: writer.actor.runId ?? null }, child, 'delete');
+    results.push({ count: 'removed', type: childType, day });
   }
   if (childType === 'intake' && day !== null) {
     writer.nutrition.mealTotals(id);
@@ -138,7 +125,7 @@ function importedParent<ChildInput extends { source_key?: string }>(
   return { results, conflicts };
 }
 
-function importedEvent(writer: Writer, input: Event, key: string, represented?: ReadonlyMap<string, readonly string[]>): ItemResults {
+function importedEvent(writer: Writer, input: Event, key: string): ItemResults {
   const kind = writer.catalog.match(input.kind, 'event_kind')?.entry;
   if (kind?.key === 'meal') {
     throw new Refusal('Import a meal as a meal item. The generic event form does not accept kind meal.');
@@ -148,7 +135,7 @@ function importedEvent(writer: Writer, input: Event, key: string, represented?: 
     (child, row, old) => {
       const event = { id: numberField(row, 'id'), basis: child.basis };
       writer.storeImported('observation', writer.observationFields(child, event), old);
-    }, represented);
+    });
 }
 
 function resolveFood<T extends { food_key: string }>(writer: Writer, reference: T): Omit<T, 'food_key'> & { food_id: number } {
@@ -173,7 +160,7 @@ function importedMeal(writer: Writer, input: Extract<ImportItem, { type: 'meal' 
     });
 }
 
-function applyImport(writer: Writer, raw: unknown, options: IngestOptions): ItemResults {
+function applyImport(writer: Writer, raw: unknown): ItemResults {
   rejectPrototypeKeys(raw);
   const item = importItem.parse(raw);
   writer.nutrition.clearCatalogue();
@@ -203,7 +190,7 @@ function applyImport(writer: Writer, raw: unknown, options: IngestOptions): Item
   }
   if (item.type === 'event') {
     enforceTime(item.data.start, item.data.end, item.data.tz, item.data.time_precision);
-    return importedEvent(writer, { ...item.data, source_key: key }, key, options.representedStandalones?.get(key));
+    return importedEvent(writer, { ...item.data, source_key: key }, key);
   }
 
   const input = { ...item.data, source_key: key };
@@ -322,7 +309,7 @@ export async function ingest(
       const writer = new Writer(db, actor, now);
       return batch.map(raw => {
         try {
-          return db.checkpoint(() => applyImport(writer, raw, options));
+          return db.checkpoint(() => applyImport(writer, raw));
         } catch (error) {
           if (error instanceof Refusal || error instanceof z.ZodError) return refusal(writer, raw, error);
           throw error;

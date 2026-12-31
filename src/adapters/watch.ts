@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import starter from '../../vocabulary/starter.json' with { type: 'json' };
 import { plannedImport, type PlannedImport } from '../import-adapter.ts';
-import type { RepresentedStandalones, SourceAdapter } from '../ingest.ts';
+import type { SourceAdapter } from '../ingest.ts';
 import type { Child, ImportItem } from '../input.ts';
 import { dataHome } from '../private-storage.ts';
 import { isDay, isZone } from '../time.ts';
@@ -42,12 +42,6 @@ const vocabulary: NonNullable<SourceAdapter['vocabulary']> = {
       category: 'vital', unit: 'ms', value_type: 'number', daily_reducer: 'last' },
     { key: 'respiratory_rate', name: 'Respiratory rate', description: 'Timestamped respiratory rate reading',
       category: 'vital', unit: 'breaths/min', value_type: 'number', daily_reducer: 'last' },
-    { key: 'sleep_heart_rate_variability_rmssd', name: 'Night sleep heart rate variability (RMSSD)',
-      description: 'Mean heart rate variability (RMSSD) during night sleep',
-      category: 'sleep', unit: 'ms', value_type: 'number', daily_reducer: 'last' },
-    { key: 'sleep_respiratory_rate', name: 'Night sleep respiratory rate',
-      description: 'Mean respiratory rate during night sleep',
-      category: 'sleep', unit: 'breaths/min', value_type: 'number', daily_reducer: 'last' },
     { key: 'vo2_max', name: 'VO2 max', description: 'Maximum oxygen uptake relative to body mass',
       category: 'vital', unit: 'mL/kg/min', value_type: 'number', daily_reducer: 'last' },
   ],
@@ -57,8 +51,7 @@ type DailySnapshot = { zone: unknown; steps?: unknown; total_calories?: unknown 
 type DailyGroup = { sequence: number; copies: DailySnapshot[] };
 type Packet = { value: number; count: number; min: number; max: number; offset: number; complete?: false };
 type PacketGroup = { type: VitalType; time: Instant; copies: Packet[] };
-type Contribution = { key: string; time: Instant; offset: number; value: number; count: number;
-  basis: IndividualBasis; used?: boolean };
+type Contribution = { key: string; time: Instant; offset: number; value: number; basis: IndividualBasis };
 type Contributions = Record<VitalType, Contribution[]>;
 
 type Scan = {
@@ -299,20 +292,9 @@ function addPackets(scan: Scan, vitals: Contributions) {
     const packet = distinct[0]!;
     if (distinct.length === 1) {
       count(scan.report.accepted, type);
-      vitals[type].push({ key, time, offset: packet.offset, value: packet.value, count: packet.count, basis: 'imported' });
+      vitals[type].push({ key, time, offset: packet.offset, value: packet.value, basis: 'imported' });
     } else exclude(scan.report, type, 'ambiguous_packet');
   }
-}
-
-function lowerBound(values: Contribution[], time: Instant): number {
-  let low = 0;
-  let high = values.length;
-  while (low < high) {
-    const mid = low + Math.floor((high - low) / 2);
-    if (compareTime(values[mid]!.time, time) < 0) low = mid + 1;
-    else high = mid;
-  }
-  return low;
 }
 
 function child(parent: string, metric: string, value: number, unit: string): Child {
@@ -320,10 +302,8 @@ function child(parent: string, metric: string, value: number, unit: string): Chi
   return { source_key: `${parent.slice(0, -1)},${JSON.stringify(metric)}]`, metric, value, unit, basis: 'computed' };
 }
 
-function sleepChildren(
-  session: CurrentRecord, report: WatchReport, vitals: Contributions, represented: Map<string, string[]>,
-): Child[] {
-  const { stages, start, end, key } = session;
+function sleepChildren(session: CurrentRecord, report: WatchReport): Child[] {
+  const { stages, key } = session;
   const children: Child[] = [];
   if (session.content.type === 'sleep' && session.content.nap) {
     const rows = stages && ('rows' in stages ? stages.rows : stages.invalid);
@@ -344,39 +324,6 @@ function sleepChildren(
   } else {
     exclude(report, 'sleep', 'invalid_stages');
   }
-
-  for (const type of ['heart_rate_variability', 'respiratory_rate'] as const) {
-    const values = vitals[type];
-    const from = lowerBound(values, start);
-    const to = lowerBound(values, end!);
-    if (from === to) continue;
-    let weighted = 0;
-    let samples = 0;
-    let max = 0;
-    const keys: string[] = [];
-    for (let index = from; index < to; index++) {
-      const contribution = values[index]!;
-      contribution.used = true;
-      keys.push(contribution.key);
-      weighted += contribution.value * contribution.count;
-      samples += contribution.count;
-      max = Math.max(max, Math.abs(contribution.value));
-    }
-    let mean = weighted / samples;
-    if (!Number.isFinite(mean)) {
-      // Scale large finite readings before multiplying to avoid overflow.
-      mean = 0;
-      for (let index = from; index < to; index++) {
-        const { value, count } = values[index]!;
-        mean += (value / max) * (count / samples);
-      }
-      mean = Math.max(-1, Math.min(mean, 1)) * max;
-    }
-    const { metric, unit } = pointTypes[type];
-    const observation = child(key, `sleep_${metric}`, mean, unit);
-    represented.set(observation.source_key!, keys);
-    children.push(observation);
-  }
   return children;
 }
 
@@ -393,7 +340,7 @@ function countOverlaps(events: CurrentRecord[]): number {
   return pairs;
 }
 
-function reduce(scan: Scan): { items: ImportItem[]; representedStandalones: RepresentedStandalones } {
+function reduce(scan: Scan): ImportItem[] {
   const { report } = scan;
   const points = new Map<string, Reading[]>();
   const events: CurrentRecord[] = [];
@@ -406,7 +353,7 @@ function reduce(scan: Scan): { items: ImportItem[]; representedStandalones: Repr
     } else if (isVital(content.type)) {
       count(report.accepted, content.type);
       vitals[content.type].push({
-        key: record.key, time: start, offset: startOffset!, value: content.value, count: 1, basis: content.basis,
+        key: record.key, time: start, offset: startOffset!, value: content.value, basis: content.basis,
       });
     } else {
       const at = coreTime(start, startOffset)!;
@@ -418,17 +365,12 @@ function reduce(scan: Scan): { items: ImportItem[]; representedStandalones: Repr
     }
   }
   addPackets(scan, vitals);
-  for (const contributions of Object.values(vitals)) {
-    contributions.sort((a, b) => compareTime(a.time, b.time) || a.count - b.count || a.value - b.value);
-  }
   report.overlapping_nights = countOverlaps(events);
   const items = [...dailyItems(scan), ...standaloneItems(points, report)];
-  const representedStandalones = new Map<string, Map<string, string[]>>();
   for (const event of events) {
     const { key, content, start, end, startOffset, endOffset } = event;
     if (content.type !== 'sleep' && content.type !== 'exercise') continue;
     for (const field of event.optional) exclude(report, `exercise.${field}`, 'optional_detail');
-    const represented = new Map<string, string[]>();
     items.push({
       type: 'event', source_key: key,
       data: {
@@ -438,23 +380,20 @@ function reduce(scan: Scan): { items: ImportItem[]; representedStandalones: Repr
           ? { activity: content.activity, activity_code: content.code, ...(content.method === undefined
             ? {} : { recording_method: content.method }) }
           : { nap: content.nap },
-        observations: content.type === 'sleep' ? sleepChildren(event, report, vitals, represented) : [],
+        observations: content.type === 'sleep' ? sleepChildren(event, report) : [],
       },
     });
-    if (represented.size > 0) representedStandalones.set(key, represented);
   }
   for (const type of ['heart_rate_variability', 'respiratory_rate'] as const) {
     const { metric, unit } = pointTypes[type];
-    for (const contribution of vitals[type]) {
-      if (contribution.used) continue;
-      const { key, time, offset, value, basis } = contribution;
+    for (const { key, time, offset, value, basis } of vitals[type]) {
       items.push({ type: 'observation', source_key: key, data: {
         metric, unit, at: coreTime(time, offset)!, time_precision: 'exact', value, basis,
       } });
     }
   }
   items.sort((a, b) => a.source_key < b.source_key ? -1 : Number(a.source_key > b.source_key));
-  return { items, representedStandalones };
+  return items;
 }
 
 export async function plan(report = watchReport()) {
@@ -466,7 +405,7 @@ export async function plan(report = watchReport()) {
       if (!parsed) exclude(report, 'delivery', 'invalid_delivery');
       else readEnvelope(scan, parsed.value);
     }
-    return { ...reduce(scan), vocabulary, mapper: report };
+    return { items: reduce(scan), vocabulary, mapper: report };
   } finally {
     let prior = -1;
     for (const build of [...scan.builds.values()].sort((a, b) => compareTime(a.time, b.time))) {
