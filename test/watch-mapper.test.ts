@@ -8,8 +8,8 @@ import { join, resolve } from 'node:path';
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import test, { type TestContext } from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { HealthHub } from '../src/core.ts';
-import { openServiceDatabase } from '../src/db.ts';
+import { HealthHub, Writer } from '../src/core.ts';
+import { openServiceDatabase, type ServiceDatabase } from '../src/db.ts';
 import type { importWatch } from '../src/adapters/watch-import.ts';
 
 type WatchResult = Awaited<ReturnType<typeof importWatch>>;
@@ -136,13 +136,13 @@ function fixture(t: TestContext, zone = 'Etc/UTC', customVocabulary = false) {
     runs: select('SELECT * FROM import_run ORDER BY id'),
     snapshots: readdirSync(join(home, 'backups')).filter(file => file.startsWith('pre-import-')).length,
   });
-  const hub = <T>(use: (hub: HealthHub) => T) => {
+  const hub = <T>(use: (hub: HealthHub, db: ServiceDatabase) => T) => {
     const previous = process.env.HEALTH_HUB_HOME;
     process.env.HEALTH_HUB_HOME = home;
     try {
       const db = openServiceDatabase();
       try {
-        return use(new HealthHub(db));
+        return use(new HealthHub(db), db);
       } finally {
         db.close();
       }
@@ -302,115 +302,112 @@ test('valid night stages keep fractional elapsed seconds', t => {
   assert.equal(minutes('sleep_asleep_min'), 180);
 });
 
-test('a standalone measured packet is retired in a night and returns under the same ID', t => {
-  const app = fixture(t);
-  const packet = bucket(next, '06', '07', {
-    sample_count: 3, min: 19, avg: 20, max: 21, metadata: { start_zone_offset: '+00:00' },
-  });
-  const packetKey = JSON.stringify(['packet', 'heart_rate_variability', '1', at(6, 0), at(7, 0)]);
-  const storedPacket = () => app.observations().find(row => row.source_key === packetKey);
-  app.publish(envelope(1, { _resolutions: { heart_rate_variability: '1h' }, heart_rate_variability: [packet] }));
-  completed(app.run());
-  const standalone = storedPacket();
-  assert.equal(standalone?.deleted_at, null);
-  assert.equal(standalone?.value_num, 20);
-
-  app.publish(envelope(2, { sleep: [sleep(1, at(6, 30), 26100)] }));
-  const absorbed = completed(app.run());
-  const retired = storedPacket();
-  assert.equal(retired?.id, standalone?.id);
-  assert.ok(retired?.deleted_at);
-  assert.equal(app.children(sourceKey('sleep', 1))[0]?.value_num, 20);
-  assert.equal(absorbed.counts.find(row => row.record_type === 'observation' && row.day === next)?.removed, 1);
-
-  app.publish(envelope(3, { sleep: [sleep(1, at(5, 30), 22500, undefined, stamp(next, '15:00:00'))] }));
-  completed(app.run());
-  assert.deepEqual([storedPacket()?.id, storedPacket()?.deleted_at, storedPacket()?.value_num], [standalone?.id, null, 20]);
-  assert.deepEqual(app.children(sourceKey('sleep', 1)), []);
-});
-
-test('a live locally edited night mean cannot retire an unedited standalone reading', t => {
+test('a vital reading keeps its name and row however the night around it is revised', t => {
   const app = fixture(t);
   const nightKey = sourceKey('sleep', 1);
-  const readingKey = sourceKey('heart_rate_variability', 3);
+  const night = (end: string, duration: number, revision: number) =>
+    app.publish(envelope(revision, { sleep: [sleep(1, end, duration, undefined, stamp(next, `${revision}:00:00`))] }));
   app.publish(envelope(1, {
-    sleep: [sleep(1, at(6, 30), 26100)],
     heart_rate_variability: [
-      point(2, at(6, 0), { heart_rate_variability_millis: 40 }),
-      point(3, at(6, 45), { heart_rate_variability_millis: 80 }),
+      point(2, at(3, 0), { heart_rate_variability_millis: 40 }),
+      point(3, at(6, 30), { heart_rate_variability_millis: 50 }),
     ],
+    respiratory_rate: [point(4, at(3, 0), { rate: 14 }), point(5, at(6, 30), { rate: 15 })],
   }));
+  night(at(6, 30), 26100, 13);
   completed(app.run());
-  const mean = app.children(nightKey)[0];
-  const standalone = app.observations().find(row => row.source_key === readingKey);
-  assert.equal(mean?.value_num, 40);
-  assert.equal(standalone?.deleted_at, null);
-  assert.equal(standalone?.value_num, 80);
-  app.hub(hub => hub.amend({ changes: [{ type: 'observation', id: mean?.id, set: { value: 61, unit: 'ms' } }] }));
+  const readings = app.observations();
+  assert.deepEqual(readings.map(row => [row.metric, row.source_key, row.value_num, row.day, row.deleted_at]), [
+    ['heart_rate_variability_rmssd', sourceKey('heart_rate_variability', 2), 40, day, null],
+    ['heart_rate_variability_rmssd', sourceKey('heart_rate_variability', 3), 50, next, null],
+    ['respiratory_rate', sourceKey('respiratory_rate', 4), 14, day, null],
+    ['respiratory_rate', sourceKey('respiratory_rate', 5), 15, next, null],
+  ]);
+  assert.deepEqual(app.children(nightKey, true), []);
 
-  app.publish(envelope(2, { sleep: [sleep(1, at(7, 0), 27900, undefined, stamp(next, '15:00:00'))] }));
-  const result = completed(app.run());
-  assert.equal(result.conflicts[0]?.source_key, mean?.source_key);
-  assert.equal(app.children(nightKey)[0]?.value_num, 61);
-  const stillLive = app.observations().find(row => row.source_key === readingKey);
-  assert.deepEqual([stillLive?.id, stillLive?.deleted_at, stillLive?.value_num], [standalone?.id, null, 80]);
+  for (const [revision, end, duration, nap] of [
+    [14, at(7, 30), 29700, false], [15, at(5, 30), 22500, false], [16, at(3, 30), 3600, true],
+  ] as const) {
+    night(end, duration, revision);
+    completed(app.run());
+    assert.equal(app.check(nightKey)?.end_utc, end.replace('Z', '.000Z'));
+    assert.equal(app.check(nightKey)?.attributes, JSON.stringify({ nap }));
+    assert.deepEqual(app.observations(), readings);
+    assert.deepEqual(app.children(nightKey, true), []);
+  }
 });
 
-test('an unchanged night mean retires an equal-valued reading newly inside the night', t => {
+test('a night mean stored by an earlier release gives way to the plain readings it replaced', t => {
   const app = fixture(t);
   const nightKey = sourceKey('sleep', 1);
-  const readingKey = sourceKey('heart_rate_variability', 3);
-  app.publish(envelope(1, {
-    sleep: [sleep(1, at(6, 0), 28800)],
-    heart_rate_variability: [
-      point(2, at(1, 0), { heart_rate_variability_millis: 40 }),
-      point(3, at(7, 0), { heart_rate_variability_millis: 40 }),
-    ],
-  }));
-  completed(app.run());
-  const mean = app.children(nightKey)[0];
-  const standalone = app.observations().find(row => row.source_key === readingKey);
-  assert.equal(mean?.value_num, 40);
-  assert.equal(standalone?.deleted_at, null);
-
-  app.publish(envelope(2, { sleep: [sleep(1, at(8, 0), 36000, undefined, stamp(next, '15:00:00'))] }));
-  const result = completed(app.run());
-  assert.ok(result.counts.some(row => row.record_type === 'observation' && row.unchanged === 1));
-  assert.equal(app.children(nightKey)[0]?.id, mean?.id);
-  assert.equal(app.children(nightKey)[0]?.value_num, 40);
-  const retired = app.observations().find(row => row.source_key === readingKey);
-  assert.equal(retired?.id, standalone?.id);
-  assert.ok(retired?.deleted_at);
-});
-
-test('a removal-only plan commits when an ambiguous night resolves to its stored version', t => {
-  const app = fixture(t);
-  const night = sleep(1, at(6, 0), 28800);
   const readingKey = sourceKey('heart_rate_variability', 2);
-  const standalone = () => app.observations().find(row => row.source_key === readingKey);
+  const reading = () => app.observations().find(row => row.source_key === readingKey);
   app.publish(envelope(1, {
-    sleep: [night], heart_rate_variability: [point(2, at(1, 0), { heart_rate_variability_millis: 40 })],
+    sleep: [sleep(1, at(7, 0), 27900)], heart_rate_variability: [point(2, at(6, 30), { heart_rate_variability_millis: 40 })],
   }));
   completed(app.run());
-  assert.equal(standalone(), undefined);
+  const original = reading();
+  assert.equal(original?.deleted_at, null);
 
-  app.publish(envelope(2, { sleep: [sleep(1, at(5, 0), 25200)] }));
-  assert.equal(completed(app.run()).mapper.exclusions.sleep?.ambiguous_revision, 1);
-  const before = standalone();
-  assert.equal(before?.deleted_at, null);
+  // Earlier releases stored the mean as a child of the night and retired the readings it covered.
+  const earlier = app.preload('earlier-release', `
+    import adapter from ${JSON.stringify(pathToFileURL(watchPath).href)};
+    export default { ...adapter, async plan(report) {
+      const result = await adapter.plan(report);
+      const items = result.items.filter(item => item.source_key !== ${JSON.stringify(readingKey)});
+      items.find(item => item.source_key === ${JSON.stringify(nightKey)}).data.observations.push({
+        source_key: ${JSON.stringify(JSON.stringify(['sleep', writer, id(1), 'sleep_heart_rate_variability_rmssd']))},
+        metric: 'sleep_heart_rate_variability_rmssd', value: 40, unit: 'ms', basis: 'computed',
+      });
+      const metrics = [...result.vocabulary.metrics, {
+        key: 'sleep_heart_rate_variability_rmssd', name: 'Night sleep heart rate variability (RMSSD)',
+        description: 'Mean heart rate variability (RMSSD) during night sleep',
+        category: 'sleep', unit: 'ms', value_type: 'number', daily_reducer: 'last',
+      }];
+      return { ...result, items, vocabulary: { ...result.vocabulary, metrics } };
+    } };
+  `);
+  completed(app.run({ adapter: earlier }));
+  app.hub((_, db) => {
+    const row = db.find('observation', { source_key: readingKey })!;
+    const now = new Date();
+    db.atomic(() => new Writer(db, { id: Number(row.source_id) }, now).store('observation',
+      { deleted_at: now.toISOString(), deletion_id: 'fixture-retirement' }, row, 'delete'));
+  });
+  assert.ok(reading()?.deleted_at);
+  assert.deepEqual(app.children(nightKey).map(row => [row.metric, row.value_num]), [['sleep_heart_rate_variability_rmssd', 40]]);
+
+  completed(app.run());
+  const restored = reading();
+  assert.deepEqual([restored?.id, restored?.metric, restored?.value_num, restored?.day, restored?.deleted_at],
+    [original?.id, 'heart_rate_variability_rmssd', 40, next, null]);
+  assert.deepEqual(app.children(nightKey), []);
+  assert.ok(app.children(nightKey, true)[0]?.deleted_at);
+
+  const again = completed(app.run(), 'preview-only');
+  assert.ok(again.counts.every(row => row.stored === 0 && row.changed === 0 && row.removed === 0));
+  assert.deepEqual(reading(), restored);
+});
+
+test('a removal-only plan commits when a locally edited night loses its stages', t => {
+  const app = fixture(t);
+  const nightKey = sourceKey('sleep', 1);
+  app.publish(envelope(1, { sleep: [sleep(1, at(4, 0), 10800, nightStages)] }));
+  completed(app.run());
+  assert.equal(app.children(nightKey).length, 5);
+  app.hub(hub => hub.amend({ changes: [{ type: 'event', id: app.check(nightKey)?.id, set: { note: 'fixture edit' } }] }));
   const history = app.history();
 
-  app.publish(envelope(3, { sleep: [sleep(1, at(6, 0), 28800, undefined, stamp(next, '15:00:00'))] }));
+  app.publish(envelope(2, { sleep: [sleep(1, at(4, 0), 10800, undefined, stamp(next, '15:00:00'))] }));
   const preview = completed(app.run({ dry: true }), 'preview-only');
   assert.ok(preview.counts.every(row => row.stored === 0 && row.changed === 0));
-  assert.equal(preview.counts.reduce((total, row) => total + row.removed, 0), 1);
-  assert.equal(standalone()?.deleted_at, null);
+  assert.equal(preview.counts.reduce((total, row) => total + row.removed, 0), 5);
+  assert.equal(app.children(nightKey).length, 5);
   assert.deepEqual(app.history(), history);
 
   const result = completed(app.run());
   assert.deepEqual(result.counts, preview.counts);
-  assert.equal(standalone()?.id, before?.id);
-  assert.ok(standalone()?.deleted_at);
+  assert.deepEqual(app.children(nightKey), []);
   assert.equal(app.history().runs.length, history.runs.length + 1);
   assert.equal(app.history().snapshots, history.snapshots + 1);
 });
@@ -557,16 +554,12 @@ test('2. Sleep flags, stage partitions, omissions and returns preserve identity'
   assert.equal(removed.conflicts[0]?.reason, 'The source omitted a locally edited child observation');
   assert.deepEqual(app.children(night).map(row => [row.metric, row.value_num]), [['sleep_rem_min', 41]]);
 
-  app.publish(envelope(3, {
-    sleep: [sleep(1, at(4, 0), 10800, nightStages, stamp(next, '15:00:00'))],
-    heart_rate_variability: [point(9, at(2, 0), { heart_rate_variability_millis: 30 })],
-  }));
+  app.publish(envelope(3, { sleep: [sleep(1, at(4, 0), 10800, nightStages, stamp(next, '15:00:00'))] }));
   const restored = completed(app.run());
   const change = restored.counts.find(row => row.record_type === 'observation' && row.day === day);
-  assert.deepEqual([change?.skipped_deleted, change?.stored, change?.changed], [1, 1, 3]);
+  assert.deepEqual([change?.skipped_deleted, change?.stored, change?.changed], [1, 0, 3]);
   assert.deepEqual(app.children(night).map(row => [row.metric, row.value_num]),
-    [['sleep_asleep_min', 160], ['sleep_awake_min', 20], ['sleep_heart_rate_variability_rmssd', 30],
-      ['sleep_light_min', 80], ['sleep_rem_min', 41]]);
+    [['sleep_asleep_min', 160], ['sleep_awake_min', 20], ['sleep_light_min', 80], ['sleep_rem_min', 41]]);
   assert.equal(app.children(night, true).filter(row => row.deleted_at !== null).length, 1);
   for (const row of stages) {
     assert.equal(app.children(night, true).find(child => child.metric === row.metric)?.id, row.id);
@@ -861,108 +854,66 @@ test('5. Standalone daily points select the latest UTC per source date across wr
   ]);
 });
 
-test('6. Night means and standalone vitals reconcile each accepted contribution', t => {
+test('6. Vital readings and hourly packets are stored as sent, inside and outside sleep', t => {
   const app = fixture(t);
-  const night = sleep(1, stamp(next, '06:30:00'), 26100);
-  const empty = sleep(2, stamp(later, '06:30:00'), 26100);
   const start = stamp(day, '23:15:00');
-  const wake = stamp(next, '06:30:00');
+  const wake = at(6, 30);
   const napTime = stamp(day, '15:30:00');
   app.publish(envelope(1, {
+    sleep: [
+      sleep(1, wake, 26100), sleep(2, stamp(day, '16:00:00'), 3600),
+      { ...sleep(9, at(10, 0), 12600), source: other },
+    ],
     heart_rate_variability: [
       point(3, start, { heart_rate_variability_millis: 10 }, { zone_offset: '+01:00' }),
       point(4, wake, { heart_rate_variability_millis: 99 }),
       point(7, napTime, { heart_rate_variability_millis: 12 }),
     ],
-    respiratory_rate: [point(5, start, { rate: 10 }), point(6, wake, { rate: 99 }), point(8, napTime, { rate: 12 })],
+    respiratory_rate: [
+      point(5, start, { rate: 10 }, { zone_offset: '+01:00' }), point(6, wake, { rate: 99 }), point(8, napTime, { rate: 12 }),
+    ],
   }));
-  completed(app.run());
-  const original = app.observations().find(row => row.source_key === sourceKey('heart_rate_variability', 3));
-  const originalRate = app.observations().find(row => row.source_key === sourceKey('respiratory_rate', 5));
-  assert.equal(original?.value_num, 10);
-
-  app.publish(envelope(2, { sleep: [
-    night, empty, sleep(10, stamp(day, '16:00:00'), 3600),
-    { ...sleep(11, stamp(next, '10:00:00'), 12600), source: other },
-  ] }));
-  const primary = bucket(next, '06', '07', {
+  const inside = bucket(next, '05', '06', {
     sample_count: 3, min: 19, avg: 20, max: 21, metadata: { start_zone_offset: '+02:00' },
   });
-  const outside = { ...primary, bucket_start: stamp(day, '23:00:00'), bucket_end: stamp(next, '00:00:00'), complete: false };
-  const hourly = (sequence: number, rows: Row[], annotation: Row = {}) => envelope(sequence, {
-    _resolutions: { heart_rate_variability: '1h', respiratory_rate: '1h' },
-    heart_rate_variability: rows, respiratory_rate: rows, ...annotation,
+  const outside = { ...inside, bucket_start: at(7, 0), bucket_end: at(8, 0), avg: 21, complete: false };
+  const hourly = (timestamp: string) => envelope(3, {
+    timestamp, _resolutions: { heart_rate_variability: '1h', respiratory_rate: '1h' },
+    heart_rate_variability: [inside, outside], respiratory_rate: [inside, outside],
   });
-  app.publish(hourly(3, [primary, outside]));
+  app.publish(hourly(stamp(next, '13:30:00')));
   const first = completed(app.run());
   assert.equal(first.mapper.exclusions.sleep?.excluded_writer, 1);
-  const values = (n = 1) => app.children(sourceKey('sleep', n)).map(row => [row.metric, row.value_num, row.basis]);
-  assert.deepEqual(values(), [['sleep_heart_rate_variability_rmssd', 17.5, 'computed'], ['sleep_respiratory_rate', 17.5, 'computed']]);
-  assert.ok(first.counts.some(row => row.record_type === 'observation' && row.day === day && row.stored === 4 && row.removed === 2));
-  assert.deepEqual(values(2), []);
-  assert.deepEqual(values(10), []);
-  const live = () => app.observations().filter(row => row.deleted_at === null);
-  for (const [type, unit, wakeId, napId] of [
-    ['heart_rate_variability', 'ms', 4, 7], ['respiratory_rate', 'breaths/min', 6, 8],
+  assert.equal(first.mapper.accepted.heart_rate_variability, 5);
+  assert.equal(first.mapper.accepted.respiratory_rate, 5);
+  for (const n of [1, 2]) assert.deepEqual(app.children(sourceKey('sleep', n), true), []);
+  const stored = (metric: string) => app.observations().filter(row => row.metric === metric)
+    .sort((a, b) => String(a.start_utc).localeCompare(String(b.start_utc)));
+  for (const [type, metric, unit, startId, wakeId, napId] of [
+    ['heart_rate_variability', 'heart_rate_variability_rmssd', 'ms', 3, 4, 7],
+    ['respiratory_rate', 'respiratory_rate', 'breaths/min', 5, 6, 8],
   ] as const) {
-    const packetKey = JSON.stringify(['packet', type, '3', stamp(day, '23:00:00'), stamp(next, '00:00:00')]);
-    const packet = live().find(row => row.source_key === packetKey);
-    assert.deepEqual([packet?.value_num, packet?.start_utc, packet?.start_offset_min, packet?.reported_unit, packet?.basis],
-      [20, stamp(day, '23:00:00.000'), 120, unit, 'imported']);
-    const awakening = live().find(row => row.source_key === sourceKey(type, wakeId));
-    assert.deepEqual([awakening?.value_num, awakening?.start_utc], [99, stamp(next, '06:30:00.000')]);
-    assert.equal(live().find(row => row.source_key === sourceKey(type, napId))?.value_num, 12);
+    const packetKey = (from: string, to: string) => JSON.stringify(['packet', type, '3', from, to]);
+    assert.deepEqual(stored(metric).map(row => [row.source_key, row.value_num, row.start_utc, row.start_offset_min,
+      row.day, row.reported_unit, row.basis, row.deleted_at]), [
+      [sourceKey(type, napId), 12, stamp(day, '15:30:00.000'), 0, day, unit, 'imported', null],
+      [sourceKey(type, startId), 10, stamp(day, '23:15:00.000'), 60, day, unit, 'imported', null],
+      [packetKey(at(5, 0), at(6, 0)), 20, stamp(next, '05:00:00.000'), 120, next, unit, 'imported', null],
+      [sourceKey(type, wakeId), 99, stamp(next, '06:30:00.000'), 0, next, unit, 'imported', null],
+      [packetKey(at(7, 0), at(8, 0)), 21, stamp(next, '07:00:00.000'), 120, next, unit, 'imported', null],
+    ]);
   }
-  assert.equal(live().some(row => row.id === original?.id), false);
-  const amendedHour = { ...primary, sample_count: 1, min: 30, avg: 30, max: 30 };
-  app.publish(hourly(4, [amendedHour]));
-  completed(app.run());
-  const expected = [['sleep_heart_rate_variability_rmssd', 20, 'computed'], ['sleep_respiratory_rate', 20, 'computed']];
-  assert.deepEqual(values(), expected);
-  app.publish(hourly(3, [primary], { timestamp: stamp(next, '13:30:00.123457') }));
-  app.publish(hourly(4, [amendedHour], { timestamp: stamp(next, '13:30:00.123458') }));
+  app.publish(hourly(stamp(next, '13:30:01')));
   assert.deepEqual(completed(app.run(), 'preview-only').mapper.duplicates, { heart_rate_variability: 2, respiratory_rate: 2 });
 
-  const short = sleep(1, stamp(next, '06:30:00'), 25200, undefined, stamp(next, '17:00:00'));
-  app.publish(envelope(5, {
-    sleep: [short, { ...short, uuid: id(12) }],
-    respiratory_rate: [point(5, start, { rate: 11 }, { last_modified: stamp(next, '17:00:00') })],
-  }));
-  const shortened = completed(app.run());
-  assert.equal(shortened.mapper.overlapping_nights, 1);
-  assert.deepEqual(values(), [['sleep_heart_rate_variability_rmssd', 22.5, 'computed'], ['sleep_respiratory_rate', 22.5, 'computed']]);
-  assert.deepEqual(values(12), values());
-  assert.equal(live().find(row => row.source_key === original?.source_key)?.id, original?.id);
-  assert.equal(live().find(row => row.id === original?.id)?.value_num, 10);
-  const restoredRate = live().find(row => row.source_key === originalRate?.source_key);
-  assert.deepEqual([restoredRate?.id, restoredRate?.value_num, restoredRate?.deletion_id], [originalRate?.id, 11, null]);
-
-  const expanded = { ...night, metadata: { ...night.metadata, last_modified: stamp(next, '18:00:00') } };
-  app.publish(envelope(6, { sleep: [expanded] }));
-  const override = app.preload('refused-night', `
-    import adapter from ${JSON.stringify(pathToFileURL(watchPath).href)};
-    export default { ...adapter, async plan(report) {
-      const result = await adapter.plan(report);
-      const night = result.items.find(item => item.source_key === ${JSON.stringify(sourceKey('sleep', 1))});
-      night.data.kind = 'workout';
-      night.data.observations = [];
-      return result;
-    } };
-  `);
-  assert.equal(completed(app.run({ adapter: override }), 'preview-only').refused.length, 1);
-  assert.deepEqual(values(), [['sleep_heart_rate_variability_rmssd', 22.5, 'computed'], ['sleep_respiratory_rate', 22.5, 'computed']]);
-  assert.equal(live().find(row => row.id === original?.id)?.value_num, 10);
-  const meanId = app.children(sourceKey('sleep', 1)).find(row => row.metric === 'sleep_heart_rate_variability_rmssd')?.id;
-  app.hub(hub => hub.amend({ changes: [{ type: 'observation', id: meanId, delete: true }] }));
-  const skipped = completed(app.run());
-  assert.ok(skipped.counts.some(row => row.record_type === 'observation' && row.skipped_deleted === 1));
-  assert.equal(live().find(row => row.id === original?.id)?.value_num, 10);
-
-  app.hub(hub => hub.amend({ changes: [{ type: 'observation', id: original?.id, set: { value: 11, unit: 'ms' } }] }));
-  app.publish(envelope(7, { sleep: [{ ...expanded, uuid: id(13) }] }));
-  const conflict = completed(app.run());
-  assert.ok(conflict.conflicts.some(note => note.reason === 'The source omitted a locally edited standalone observation'));
-  assert.equal(live().find(row => row.id === original?.id)?.value_num, 11);
+  const rateKey = sourceKey('respiratory_rate', 5);
+  const before = app.observations().find(row => row.source_key === rateKey);
+  app.publish(envelope(4, { respiratory_rate: [
+    point(5, start, { rate: 11 }, { zone_offset: '+01:00', last_modified: stamp(next, '17:00:00') }),
+  ] }));
+  completed(app.run());
+  const revised = app.observations().find(row => row.source_key === rateKey);
+  assert.deepEqual([revised?.id, revised?.value_num, revised?.deleted_at], [before?.id, 11, null]);
 });
 
 test('7. Preview and commit use the same watch plan and retain core dispositions', t => {
@@ -984,10 +935,8 @@ test('7. Preview and commit use the same watch plan and retain core dispositions
     ['sleep_asleep_min', 'sleep', 'min', 'sum'],
     ['sleep_awake_min', 'sleep', 'min', 'sum'],
     ['sleep_deep_min', 'sleep', 'min', 'sum'],
-    ['sleep_heart_rate_variability_rmssd', 'sleep', 'ms', 'last'],
     ['sleep_light_min', 'sleep', 'min', 'sum'],
     ['sleep_rem_min', 'sleep', 'min', 'sum'],
-    ['sleep_respiratory_rate', 'sleep', 'breaths/min', 'last'],
     ['steps', 'activity', 'count', 'sum'],
     ['total_energy_expenditure', 'activity', 'kcal', 'sum'],
     ['vo2_max', 'vital', 'mL/kg/min', 'last'],
@@ -1030,28 +979,23 @@ test('7. Preview and commit use the same watch plan and retain core dispositions
   app.hub(hub => hub.record({ events: [{ kind: 'sleep', start: at(1, 0), end: at(4, 0),
     attributes: { nap: false }, basis: 'imported' }] }));
   app.publish(envelope(3, {
-    sleep: [{ ...night, uuid: id(3) }],
-    heart_rate_variability: [point(10, at(2, 0), { heart_rate_variability_millis: 25 })],
+    sleep: [sleep(1, at(4, 0), 10800, nightStages, stamp(next, '16:00:00')), { ...night, uuid: id(3) }],
     deleted_records: [{ type: 'sleep', uuid: id(1) }, { type: 'steps', uuid: id(5) }, { type: 'total_calories', uuid: id(6) }],
   }));
   const added = completed(app.run());
   assert.equal(added.mapper.overlapping_nights, 1);
   assert.equal(added.mapper.exclusions.deleted_records?.source_deletion, 3);
-  assert.equal(app.children(sourceKey('sleep', 1))[0]?.value_num, 25);
+  assert.equal(app.children(sourceKey('sleep', 1))[0]?.value_num, 160);
   assert.equal(app.select('SELECT COUNT(*) AS n FROM event WHERE deleted_at IS NULL')[0]?.n, 4);
   assert.equal(overview()?.conflicts, 1);
   const childId = app.children(sourceKey('sleep', 1))[0]?.id;
-  app.hub(hub => hub.amend({ changes: [{ type: 'event', id: app.check(sourceKey('sleep', 3))?.id,
-    set: { note: 'another fixture edit' } }] }));
 
-  app.publish(envelope(4, {
-    heart_rate_variability: [point(10, at(2, 0), { heart_rate_variability_millis: 29 },
-      { last_modified: stamp(next, '16:00:00') })],
-  }));
+  app.publish(envelope(4, { sleep: [sleep(1, at(4, 0), 10800,
+    [...nightStages.slice(0, 3), stage(at(3, 40), at(4, 0), 1200, 'light')], stamp(next, '17:00:00'))] }));
   const childOnly = completed(app.run());
   assert.equal(childOnly.counts.find(row => row.record_type === 'event' && row.day === day)?.changed, 0);
-  assert.equal(childOnly.counts.find(row => row.record_type === 'observation' && row.day === day)?.changed, 2);
-  assert.equal(app.children(sourceKey('sleep', 1))[0]?.value_num, 29);
+  assert.equal(childOnly.counts.find(row => row.record_type === 'observation' && row.day === day)?.changed, 3);
+  assert.equal(app.children(sourceKey('sleep', 1))[0]?.value_num, 180);
 
   const originalId = app.check(sourceKey('exercise', 2))?.id;
   app.publish(envelope(5, { exercise: [{ ...original, name: 'new activity',
@@ -1073,7 +1017,7 @@ test('7. Preview and commit use the same watch plan and retain core dispositions
   app.hub(hub => hub.amend({ changes: [{ type: 'event', id: watchNightId, delete: true }] }));
   const deleted = completed(app.run(), 'preview-only');
   assert.ok(deleted.counts.some(row => row.record_type === 'event' && row.skipped_deleted === 1));
-  assert.ok(deleted.counts.some(row => row.record_type === 'observation' && row.skipped_deleted === 1));
+  assert.ok(deleted.counts.some(row => row.record_type === 'observation' && row.skipped_deleted === 5));
   assert.equal(app.children(sourceKey('sleep', 1), true)[0]?.id, childId);
   assert.notEqual(app.children(sourceKey('sleep', 1), true)[0]?.deleted_at, null);
 });

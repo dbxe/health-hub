@@ -7,8 +7,7 @@ type Dispositions = Awaited<ReturnType<typeof ingest>>;
 type Note = Dispositions['refused'][number];
 const publicReasons = new Set([
   'The event was edited locally', 'The observation was edited locally', 'The child observation was edited locally',
-  'The source omitted a locally edited child observation', 'The source omitted a locally edited standalone observation',
-  'Converted value is outside the finite number range',
+  'The source omitted a locally edited child observation', 'Converted value is outside the finite number range',
 ]);
 
 function privateNoteCounts(notes: Note[]) {
@@ -59,17 +58,16 @@ export async function importWatch(adapter: { source: AdapterSource; plan: typeof
   });
   let phase: 'scan' | 'preview' | 'commit' = 'scan';
   try {
-    const { items, vocabulary, representedStandalones, mapper: completedMapper } = await adapter.plan(mapper);
+    const { items, vocabulary, mapper: completedMapper } = await adapter.plan(mapper);
     async function* read() {
       yield* items;
     }
     phase = 'preview';
-    const options = { vocabulary, representedStandalones };
-    let result = await ingest(adapter.source, read(), { ...options, dry_run: true });
+    let result = await ingest(adapter.source, read(), { vocabulary, dry_run: true });
     let outcome: 'preview-only' | 'committed' = 'preview-only';
     if (!dryRun && result.counts.some(count => count.stored > 0 || count.changed > 0 || count.removed > 0)) {
       phase = 'commit';
-      result = await ingest(adapter.source, read(), options);
+      result = await ingest(adapter.source, read(), { vocabulary });
       outcome = 'committed';
     }
     const completed = { ...summary(), phase, outcome };
